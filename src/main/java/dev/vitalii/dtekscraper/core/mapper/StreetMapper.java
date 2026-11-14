@@ -1,16 +1,14 @@
 package dev.vitalii.dtekscraper.core.mapper;
 
 import dev.vitalii.dtekscraper.core.entity.Street;
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
-@Component
-public class StreetMapper {
+@Mapper
+public interface StreetMapper {
 
-    public Street toEntity(String name) {
-        final Street street = new Street();
-
-        street.setName(name);
-
-        return street;
-    }
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "deactivatedAt", ignore = true)
+    @Mapping(target = "name", source = "name")
+    Street toEntity(String name);
 }
