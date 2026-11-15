@@ -10,12 +10,22 @@ import java.time.Instant;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
-@Table(name = "streets")
+@Table(
+        name = "streets",
+        schema = "public",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_streets_name",
+                        columnNames = {"name"}
+                )
+        }
+)
 @Entity
 public class Street {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "street_id_seq")
+    @SequenceGenerator(name = "street_id_gen", sequenceName = "street_id_seq")
     private Long id;
 
     @Column(nullable = false, unique = true)
