@@ -7,6 +7,13 @@ spring:
   jackson:
     deserialization:
       fail-on-unknown-properties: false
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        default_schema: public
+        show_sql: true
 
 playwright:
   browser-url: https://www.dtek-kem.com.ua/ua/shutdowns
