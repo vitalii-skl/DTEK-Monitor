@@ -24,11 +24,11 @@ import java.time.Instant;
 public class Street {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "street_id_seq")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "street_id_gen")
     @SequenceGenerator(name = "street_id_gen", sequenceName = "street_id_seq")
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private String name;
 
     @Column
