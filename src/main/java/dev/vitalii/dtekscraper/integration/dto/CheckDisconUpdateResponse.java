@@ -13,14 +13,14 @@ public record CheckDisconUpdateResponse(
         Boolean showTableSchedule,
         Boolean showUserGroup
 ) {
-    record Fact(
+    public record Fact(
             Map<String, Map<String, Map<String, String>>> data,
             String update,
             Integer today
     ) {
     }
 
-    record Preset(
+    public record Preset(
             Map<String, String> days,
             Map<String, String> days_mini,
             Map<String, String> sch_names,
