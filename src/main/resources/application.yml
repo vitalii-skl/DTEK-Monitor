@@ -18,6 +18,7 @@ spring:
           batch_size: 50
         order_inserts: true
         order_updates: true
+    open-in-view: false
 
 playwright:
   browser-url: https://www.dtek-kem.com.ua/ua/shutdowns
