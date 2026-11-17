@@ -53,7 +53,7 @@ public interface ScheduleMapper {
     private OutageScheduleResponse.GroupScheduleDto mapGroupSchedule(String groupName, Map<String, String> hoursMap) {
         final Map<String, PowerStatus> schedule = new LinkedHashMap<>();
 
-        for (int i = 1; i < 24; i++) {
+        for (int i = 1; i <= 24; i++) {
             final String rawHour = String.valueOf(i);
             final String rawStatus = hoursMap.get(rawHour);
 
