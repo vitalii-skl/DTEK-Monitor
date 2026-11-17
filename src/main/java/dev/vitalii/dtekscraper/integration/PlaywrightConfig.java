@@ -7,6 +7,7 @@ import com.microsoft.playwright.Playwright;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.context.annotation.Scope;
 
 @Configuration
@@ -18,6 +19,7 @@ class PlaywrightConfig {
                 .create();
     }
 
+    @DependsOn("playwright")
     @Bean(destroyMethod = "close")
     Browser browser(Playwright playwright) {
         return playwright

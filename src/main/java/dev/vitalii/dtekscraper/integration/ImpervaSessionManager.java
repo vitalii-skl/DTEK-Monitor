@@ -6,7 +6,6 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.PlaywrightException;
 import com.microsoft.playwright.options.WaitForSelectorState;
 import jakarta.annotation.PostConstruct;
-import jakarta.annotation.PreDestroy;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -35,14 +34,13 @@ class ImpervaSessionManager {
         establishSession();
     }
 
-    @PreDestroy
-    void cleanup() {
+    private void cleanup() {
         if (activeContext != null) {
             try {
                 activeContext.close();
             } catch (PlaywrightException e) {
                 if (e.getMessage() != null && e.getMessage().contains("Target page, context or browser has been closed")) {
-                    log.debug("Content was already closed by the global browser shutdown.");
+                    log.debug("Content was already closed.");
                 } else {
                     log.warn("Non-critical error while closing Imperva context: {}", e.getMessage());
                 }
