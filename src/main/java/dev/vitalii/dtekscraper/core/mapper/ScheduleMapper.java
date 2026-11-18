@@ -2,6 +2,7 @@ package dev.vitalii.dtekscraper.core.mapper;
 
 import dev.vitalii.dtekscraper.core.enums.PowerStatus;
 import dev.vitalii.dtekscraper.core.util.DtekDateTimeConverter;
+import dev.vitalii.dtekscraper.core.util.GroupScheduleComparator;
 import dev.vitalii.dtekscraper.integration.dto.CheckDisconUpdateResponse;
 import dev.vitalii.dtekscraper.web.dto.response.OutageScheduleResponse;
 import org.mapstruct.Mapper;
@@ -40,7 +41,7 @@ public interface ScheduleMapper {
                 groupSchedules.add(mapGroupSchedule(groupName, hoursMap));
             });
 
-            groupSchedules.sort(Comparator.comparing(OutageScheduleResponse.GroupScheduleDto::name));
+            groupSchedules.sort(GroupScheduleComparator.INSTANCE);
 
             dailySchedules.add(new OutageScheduleResponse.DailyScheduleDto(date, groupSchedules));
         });
