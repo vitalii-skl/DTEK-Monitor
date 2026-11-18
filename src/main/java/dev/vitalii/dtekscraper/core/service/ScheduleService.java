@@ -13,10 +13,10 @@ import java.time.Instant;
 
 @RequiredArgsConstructor
 @Service
-public class OutageService {
+public class ScheduleService {
 
-    private final DtekScraperService dtekScraperService;
     private final ScheduleMapper scheduleMapper;
+    private final DtekScraperService dtekScraperService;
 
 
     public OutageScheduleResponse schedules(Instant since) {

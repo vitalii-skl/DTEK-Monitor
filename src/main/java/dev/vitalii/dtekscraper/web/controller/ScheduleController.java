@@ -1,6 +1,6 @@
 package dev.vitalii.dtekscraper.web.controller;
 
-import dev.vitalii.dtekscraper.core.service.OutageService;
+import dev.vitalii.dtekscraper.core.service.ScheduleService;
 import dev.vitalii.dtekscraper.web.dto.response.OutageScheduleResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -12,17 +12,17 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.Instant;
 
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/outages")
+@RequestMapping("/api/v1/outages/schedules")
 @RestController
-public class OutageController {
+public class ScheduleController {
 
-    private final OutageService outageService;
+    private final ScheduleService scheduleService;
 
 
-    @GetMapping("/schedules")
+    @GetMapping
     public ResponseEntity<OutageScheduleResponse> schedules(
             @RequestParam(required = false) Instant since) {
-        final OutageScheduleResponse response = outageService.schedules(since);
+        final OutageScheduleResponse response = scheduleService.schedules(since);
 
         if (response == null || response.updatedAt() == null) {
             return ResponseEntity.noContent().build();
