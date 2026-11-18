@@ -13,14 +13,14 @@ import org.springframework.context.annotation.Scope;
 @Configuration
 class PlaywrightConfig {
 
-    @Bean(destroyMethod = "close")
+    @Bean(destroyMethod = "")
     Playwright playwright() {
         return Playwright
                 .create();
     }
 
     @DependsOn("playwright")
-    @Bean(destroyMethod = "close")
+    @Bean(destroyMethod = "")
     Browser browser(Playwright playwright) {
         return playwright
                 .chromium()
@@ -31,6 +31,7 @@ class PlaywrightConfig {
                 );
     }
 
+    @DependsOn("browser")
     @Bean
     @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
     BrowserContext browserContext(Browser browser, BrowserProperties browserProperties) {
