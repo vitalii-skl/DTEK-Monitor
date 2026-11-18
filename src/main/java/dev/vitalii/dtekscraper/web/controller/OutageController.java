@@ -1,13 +1,13 @@
 package dev.vitalii.dtekscraper.web.controller;
 
 import dev.vitalii.dtekscraper.core.service.OutageService;
-import dev.vitalii.dtekscraper.web.dto.request.StreetSearchRequest;
 import dev.vitalii.dtekscraper.web.dto.response.OutageScheduleResponse;
-import dev.vitalii.dtekscraper.web.dto.response.StreetPageResponse;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Instant;
 
@@ -18,14 +18,6 @@ public class OutageController {
 
     private final OutageService outageService;
 
-
-    @GetMapping("/streets")
-    public StreetPageResponse streets(
-            @Valid @ModelAttribute StreetSearchRequest request) {
-        return StreetPageResponse.from(
-                outageService.streets(request.query(), request.toPageable())
-        );
-    }
 
     @GetMapping("/schedules")
     public ResponseEntity<OutageScheduleResponse> schedules(
