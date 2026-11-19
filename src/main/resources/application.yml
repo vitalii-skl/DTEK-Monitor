@@ -24,6 +24,8 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: false
     validate-migration-naming: true
+    table: schema_history
+    default-schema: flyway
 
 playwright:
   browser-url: https://www.dtek-kem.com.ua/ua/shutdowns
