@@ -24,14 +24,14 @@ import java.time.Instant;
 public class Street {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "street_id_gen")
-    @SequenceGenerator(name = "street_id_gen", sequenceName = "street_id_seq")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "streets_id_gen")
+    @SequenceGenerator(name = "streets_id_gen", sequenceName = "streets_id_seq", schema = "public")
     private Long id;
 
     @Column(nullable = false)
     private String name;
 
-    @Column
+    @Column(name = "deactivated_at")
     private Instant deactivatedAt = null;
 
     public boolean isActive() {
