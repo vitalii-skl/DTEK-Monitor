@@ -22,7 +22,7 @@ public interface ScheduleMapper {
             return new OutageScheduleResponse(null, List.of());
         }
 
-        final Instant updatedAt = DtekDateTimeConverter.toInstant(response.fact().update());
+        final Instant publishedAt = DtekDateTimeConverter.toInstant(response.fact().update());
 
         final Map<String, Map<String, Map<String, String>>> rawData = response.fact().data();
 
@@ -48,7 +48,7 @@ public interface ScheduleMapper {
 
         dailySchedules.sort(Comparator.comparing(OutageScheduleResponse.DailyScheduleDto::date));
 
-        return new OutageScheduleResponse(updatedAt, dailySchedules);
+        return new OutageScheduleResponse(publishedAt, dailySchedules);
     }
 
     private OutageScheduleResponse.GroupScheduleDto mapGroupSchedule(String groupName, Map<String, String> hoursMap) {

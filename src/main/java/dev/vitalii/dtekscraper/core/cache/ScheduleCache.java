@@ -13,31 +13,31 @@ public class ScheduleCache {
     private final AtomicReference<OutageScheduleResponse> latestResponse = new AtomicReference<>();
 
     @Nullable
-    public Instant getLastUpdatedAt() {
+    public Instant getLastPublishedAt() {
         final OutageScheduleResponse current = latestResponse.get();
 
-        return current != null ? current.updatedAt() : null;
+        return current != null ? current.publishedAt() : null;
     }
 
     public boolean isNewer(@Nullable OutageScheduleResponse incoming) {
-        if (incoming == null || incoming.updatedAt() == null) {
+        if (incoming == null || incoming.publishedAt() == null) {
             return false;
         }
 
         final OutageScheduleResponse current = latestResponse.get();
 
         return current == null
-                || current.updatedAt() == null
-                || incoming.updatedAt().isAfter(current.updatedAt());
+                || current.publishedAt() == null
+                || incoming.publishedAt().isAfter(current.publishedAt());
     }
 
     public void updateIfNewer(@Nullable OutageScheduleResponse incoming) {
-        if (incoming == null || incoming.updatedAt() == null) {
+        if (incoming == null || incoming.publishedAt() == null) {
             return;
         }
 
         latestResponse.accumulateAndGet(incoming, (current, next) -> {
-            if (current == null || current.updatedAt() == null || next.updatedAt().isAfter(current.updatedAt())) {
+            if (current == null || current.publishedAt() == null || next.publishedAt().isAfter(current.publishedAt())) {
                 return next;
             }
             return current;

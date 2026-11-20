@@ -20,7 +20,7 @@ public class OutageScheduleSyncJob {
     @Scheduled(cron = "0 */15 * * * *")
     public void syncLatestSchedule() {
         try {
-            final OutageScheduleResponse response = scheduleService.schedules(scheduleCache.getLastUpdatedAt());
+            final OutageScheduleResponse response = scheduleService.schedules(scheduleCache.getLastPublishedAt());
 
             if (isEmptySchedule(response)) {
                 log.info("Received empty schedule payload from DTEK; keeping existing cache.");
@@ -30,9 +30,9 @@ public class OutageScheduleSyncJob {
             if (scheduleCache.isNewer(response)) {
                 // todo: there will be persisting to PostgreSQL (right after checking cache and before updating cache)
                 scheduleCache.updateIfNewer(response);
-                log.info("Cached new DTEK schedule: updatedAt={}", response.updatedAt());
+                log.info("Cached new DTEK schedule: publishedAt={}", response.publishedAt());
             } else {
-                log.info("DTEK schedule unchanged: updatedAt={}", response.updatedAt());
+                log.info("DTEK schedule unchanged: publishedAt={}", response.publishedAt());
             }
         } catch (Exception e) {
             log.error("Failed to sync DTEK schedule", e);
@@ -41,7 +41,7 @@ public class OutageScheduleSyncJob {
 
     private boolean isEmptySchedule(OutageScheduleResponse response) {
         return response == null
-                || response.updatedAt() == null
+                || response.publishedAt() == null
                 || response.days() == null
                 || response.days().isEmpty();
     }

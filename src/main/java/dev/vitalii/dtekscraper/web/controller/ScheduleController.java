@@ -24,11 +24,11 @@ public class ScheduleController {
             @RequestParam(required = false) Instant since) {
         final OutageScheduleResponse response = scheduleService.schedules(since);
 
-        if (response == null || response.updatedAt() == null) {
+        if (response == null || response.publishedAt() == null) {
             return ResponseEntity.noContent().build();
         }
 
-        if (since == null || !since.equals(response.updatedAt())) {
+        if (since == null || !since.equals(response.publishedAt())) {
             return ResponseEntity.ok(response);
         }
 
