@@ -8,8 +8,6 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-import java.time.Instant;
-
 @Log4j2
 @RequiredArgsConstructor
 @Component
@@ -24,26 +22,27 @@ public class OutageScheduleSyncJob {
         try {
             final OutageScheduleResponse response = scheduleService.schedules(scheduleCache.getLastUpdatedAt());
 
-            final Instant updatedAt = response.updatedAt();
-
-            if (updatedAt == null || response.days() == null || response.days().isEmpty()) {
+            if (isEmptySchedule(response)) {
                 log.info("Received empty schedule payload from DTEK; keeping existing cache.");
                 return;
             }
 
-            final Instant lastSeen = scheduleCache.getLastUpdatedAt();
-            final boolean isNewer = lastSeen == null || updatedAt.isAfter(lastSeen);
-
-            if (isNewer) {
-                // todo: Persist
-
-                scheduleCache.updateIfNewer(updatedAt);
-                log.info("Cached new DTEK schedule (updatedAt={})", updatedAt);
+            if (scheduleCache.isNewer(response)) {
+                // todo: there will be persisting to PostgreSQL (right after checking cache and before updating cache)
+                scheduleCache.updateIfNewer(response);
+                log.info("Cached new DTEK schedule: updatedAt={}", response.updatedAt());
             } else {
-                log.info("DTEK schedule unchanged (updatedAt={})", updatedAt);
+                log.info("DTEK schedule unchanged: updatedAt={}", response.updatedAt());
             }
         } catch (Exception e) {
             log.error("Failed to sync DTEK schedule", e);
         }
+    }
+
+    private boolean isEmptySchedule(OutageScheduleResponse response) {
+        return response == null
+                || response.updatedAt() == null
+                || response.days() == null
+                || response.days().isEmpty();
     }
 }

@@ -1,5 +1,6 @@
 package dev.vitalii.dtekscraper.core.cache;
 
+import dev.vitalii.dtekscraper.web.dto.response.OutageScheduleResponse;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
@@ -9,24 +10,37 @@ import java.util.concurrent.atomic.AtomicReference;
 @Component
 public class ScheduleCache {
 
-    private final AtomicReference<Instant> lastUpdatedAt = new AtomicReference<>();
-
+    private final AtomicReference<OutageScheduleResponse> latestResponse = new AtomicReference<>();
 
     @Nullable
     public Instant getLastUpdatedAt() {
-        return lastUpdatedAt.get();
+        final OutageScheduleResponse current = latestResponse.get();
+
+        return current != null ? current.updatedAt() : null;
     }
 
-    public boolean updateIfNewer(@Nullable Instant incomingUpdatedAt) {
-        if (incomingUpdatedAt == null) {
+    public boolean isNewer(@Nullable OutageScheduleResponse incoming) {
+        if (incoming == null || incoming.updatedAt() == null) {
             return false;
         }
 
-        final Instant previous = lastUpdatedAt.getAndAccumulate(
-                incomingUpdatedAt,
-                (current, next) -> (current == null || next.isAfter(current)) ? next : current
-        );
+        final OutageScheduleResponse current = latestResponse.get();
 
-        return previous == null || incomingUpdatedAt.isAfter(previous);
+        return current == null
+                || current.updatedAt() == null
+                || incoming.updatedAt().isAfter(current.updatedAt());
+    }
+
+    public void updateIfNewer(@Nullable OutageScheduleResponse incoming) {
+        if (incoming == null || incoming.updatedAt() == null) {
+            return;
+        }
+
+        latestResponse.accumulateAndGet(incoming, (current, next) -> {
+            if (current == null || current.updatedAt() == null || next.updatedAt().isAfter(current.updatedAt())) {
+                return next;
+            }
+            return current;
+        });
     }
 }
