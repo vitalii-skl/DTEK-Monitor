@@ -1,6 +1,6 @@
 package dev.vitalii.dtekscraper.core.entity;
 
-import dev.vitalii.dtekscraper.web.dto.response.OutageScheduleResponse;
+import dev.vitalii.dtekscraper.core.model.DailySchedule;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -54,12 +54,12 @@ public class ScheduleSnapshot {
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "days", columnDefinition = "jsonb", nullable = false, updatable = false)
-    private List<OutageScheduleResponse.DailyScheduleDto> days;
+    private List<DailySchedule> days;
 
 
     public ScheduleSnapshot(
             Instant publishedAt,
-            List<OutageScheduleResponse.DailyScheduleDto> days) {
+            List<DailySchedule> days) {
         this.publishedAt = publishedAt;
         this.days = days != null ? List.copyOf(days) : List.of();
     }
