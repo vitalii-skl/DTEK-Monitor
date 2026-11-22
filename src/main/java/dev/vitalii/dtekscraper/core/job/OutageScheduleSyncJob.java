@@ -6,6 +6,8 @@ import dev.vitalii.dtekscraper.core.service.ScheduleSnapshotService;
 import dev.vitalii.dtekscraper.web.dto.response.OutageScheduleResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -18,6 +20,18 @@ public class OutageScheduleSyncJob {
     private final ScheduleCache scheduleCache;
     private final ScheduleSnapshotService scheduleSnapshotService;
 
+
+    @EventListener(ApplicationReadyEvent.class)
+    public void onStartup() {
+        // Warm in-memory cache instantly from database
+        scheduleSnapshotService.findLatestSnapshot().ifPresent(snapshot -> {
+            scheduleCache.updateIfNewer(snapshot);
+            log.info("Warmed cache from Database snapshot: publishedAt={}", snapshot.publishedAt());
+        });
+
+        // Perform live check against DTEK
+        syncLatestSchedule();
+    }
 
     @Scheduled(cron = "0 */15 * * * *")
     public void syncLatestSchedule() {

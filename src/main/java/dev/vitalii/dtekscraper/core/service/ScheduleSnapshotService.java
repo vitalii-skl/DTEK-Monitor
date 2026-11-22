@@ -8,6 +8,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
+
 @RequiredArgsConstructor
 @Service
 public class ScheduleSnapshotService {
@@ -24,5 +26,16 @@ public class ScheduleSnapshotService {
                         scheduleSnapshotMapper.toDailySchedules(response.days())
                 )
         );
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<OutageScheduleResponse> findLatestSnapshot() {
+        return scheduleSnapshotRepository.findFirstByOrderByPublishedAtDesc()
+                .map(snapshot ->
+                        new OutageScheduleResponse(
+                                snapshot.getPublishedAt(),
+                                scheduleSnapshotMapper.toDailyScheduleDtos(snapshot.getDays())
+                        )
+                );
     }
 }

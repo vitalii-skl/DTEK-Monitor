@@ -14,4 +14,6 @@ public interface ScheduleSnapshotMapper {
     DailySchedule toDailySchedule(OutageScheduleResponse.DailyScheduleDto dailySchedule);
 
     DailySchedule.GroupSchedule toGroupSchedule(OutageScheduleResponse.GroupScheduleDto groupSchedule);
+
+    List<OutageScheduleResponse.DailyScheduleDto> toDailyScheduleDtos(List<DailySchedule> days);
 }
