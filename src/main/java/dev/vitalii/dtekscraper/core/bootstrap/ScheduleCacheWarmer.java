@@ -35,7 +35,7 @@ public class ScheduleCacheWarmer {
                     scheduleCache.updateIfNewer(snapshot);
                     log.info("Warmed cache from database snapshot: published_at={}", snapshot.publishedAt());
                 },
-                () -> log.info("No schedule snapshots found in database tp warm cache.")
+                () -> log.info("No schedule snapshots found in database to warm cache.")
         );
     }
 }
