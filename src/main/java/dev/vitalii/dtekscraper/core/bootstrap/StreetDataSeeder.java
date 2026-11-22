@@ -1,4 +1,4 @@
-package dev.vitalii.dtekscraper.core.job;
+package dev.vitalii.dtekscraper.core.bootstrap;
 
 import dev.vitalii.dtekscraper.core.repository.StreetRepository;
 import dev.vitalii.dtekscraper.core.service.StreetSyncService;
@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 @Log4j2
 @RequiredArgsConstructor
 @Component
-public class StartupSyncHandler {
+public class StreetDataSeeder {
 
     private final StreetRepository streetRepository;
     private final StreetSyncService streetSyncService;
