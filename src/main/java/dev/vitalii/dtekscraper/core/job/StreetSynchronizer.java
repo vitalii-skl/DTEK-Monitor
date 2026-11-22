@@ -9,13 +9,13 @@ import org.springframework.stereotype.Component;
 @Log4j2
 @RequiredArgsConstructor
 @Component
-public class StreetSyncSchedule {
+public class StreetSynchronizer {
 
     private final StreetSyncService streetSyncService;
 
 
     @Scheduled(cron = "0 0 3 * * *", zone = "Europe/Kyiv")
-    public void synchronizeStreets() {
+    public void sync() {
         log.info("Running scheduled job to re-synchronize streets...");
         streetSyncService.synchronizeStreets();
     }

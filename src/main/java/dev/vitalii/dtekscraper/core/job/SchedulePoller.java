@@ -9,13 +9,13 @@ import org.springframework.stereotype.Component;
 @Log4j2
 @RequiredArgsConstructor
 @Component
-public class OutageScheduleSyncJob {
+public class SchedulePoller {
 
     private final ScheduleSyncService scheduleSyncService;
 
 
     @Scheduled(cron = "0 */15 * * * *")
-    public void runPeriodicSync() {
+    public void poll() {
         scheduleSyncService.sync();
     }
 }
