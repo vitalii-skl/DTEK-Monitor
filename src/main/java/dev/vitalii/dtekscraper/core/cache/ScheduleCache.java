@@ -5,6 +5,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 
 @Component
@@ -19,9 +20,8 @@ public class ScheduleCache {
         return current != null ? current.publishedAt() : null;
     }
 
-    @Nullable
-    public OutageScheduleResponse getActiveSchedule() {
-        return latestResponse.get();
+    public Optional<OutageScheduleResponse> getActiveSchedule() {
+        return Optional.ofNullable(latestResponse.get());
     }
 
     public boolean isNewer(@Nullable OutageScheduleResponse incoming) {

@@ -18,12 +18,8 @@ public class ScheduleController {
 
     @GetMapping
     public ResponseEntity<OutageScheduleResponse> schedules() {
-        final OutageScheduleResponse response = scheduleService.schedules();
-
-        if (response == null || response.publishedAt() == null) {
-            return ResponseEntity.noContent().build();
-        }
-
-        return ResponseEntity.ok(response);
+        return scheduleService.schedules()
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
     }
 }
