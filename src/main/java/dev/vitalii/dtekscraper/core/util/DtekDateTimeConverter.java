@@ -3,7 +3,6 @@ package dev.vitalii.dtekscraper.core.util;
 import lombok.experimental.UtilityClass;
 
 import java.time.Instant;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
 @UtilityClass
@@ -11,7 +10,7 @@ public class DtekDateTimeConverter {
 
     private static final DateTimeFormatter DTEK_FORMATTER = DateTimeFormatter
             .ofPattern("dd.MM.yyyy HH:mm")
-            .withZone(ZoneId.of("Europe/Kyiv"));
+            .withZone(DtekConstants.KYIV_ZONE);
 
 
     public static Instant toInstant(String dtekTimeString) {

@@ -1,6 +1,7 @@
 package dev.vitalii.dtekscraper.core.mapper;
 
 import dev.vitalii.dtekscraper.core.enums.PowerStatus;
+import dev.vitalii.dtekscraper.core.util.DtekConstants;
 import dev.vitalii.dtekscraper.core.util.DtekDateTimeConverter;
 import dev.vitalii.dtekscraper.core.util.GroupScheduleComparator;
 import dev.vitalii.dtekscraper.integration.dto.CheckDisconUpdateResponse;
@@ -9,7 +10,6 @@ import org.mapstruct.Mapper;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.*;
 
 @Mapper
@@ -70,6 +70,7 @@ public interface ScheduleMapper {
     private LocalDate parseDtekTimestamp(String timestampString) {
         return Instant
                 .ofEpochSecond(Long.parseLong(timestampString))
-                .atZone(ZoneId.of("Europe/Kyiv")).toLocalDate();
+                .atZone(DtekConstants.KYIV_ZONE)
+                .toLocalDate();
     }
 }
