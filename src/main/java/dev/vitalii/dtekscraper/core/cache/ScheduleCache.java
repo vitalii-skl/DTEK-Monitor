@@ -20,7 +20,7 @@ public class ScheduleCache {
     }
 
     @Nullable
-    public OutageScheduleResponse getLatest() {
+    public OutageScheduleResponse getActiveSchedule() {
         return latestResponse.get();
     }
 

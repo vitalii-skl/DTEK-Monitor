@@ -18,7 +18,7 @@ public class ScheduleService {
 
 
     public OutageScheduleResponse schedules() {
-        OutageScheduleResponse response = scheduleCache.getLatest();
+        OutageScheduleResponse response = scheduleCache.getActiveSchedule();
 
         if (response == null) {
             response = scheduleSnapshotService.findLatestSnapshot().orElse(null);
