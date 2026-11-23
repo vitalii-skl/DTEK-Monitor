@@ -6,10 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.time.Instant;
 
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/outages/schedules")
@@ -20,18 +17,13 @@ public class ScheduleController {
 
 
     @GetMapping
-    public ResponseEntity<OutageScheduleResponse> schedules(
-            @RequestParam(required = false) Instant since) {
-        final OutageScheduleResponse response = scheduleService.schedules(since);
+    public ResponseEntity<OutageScheduleResponse> schedules() {
+        final OutageScheduleResponse response = scheduleService.schedules();
 
         if (response == null || response.publishedAt() == null) {
             return ResponseEntity.noContent().build();
         }
 
-        if (since == null || !since.equals(response.publishedAt())) {
-            return ResponseEntity.ok(response);
-        }
-
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(response);
     }
 }

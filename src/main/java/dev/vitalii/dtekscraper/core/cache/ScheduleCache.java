@@ -19,6 +19,11 @@ public class ScheduleCache {
         return current != null ? current.publishedAt() : null;
     }
 
+    @Nullable
+    public OutageScheduleResponse getLatest() {
+        return latestResponse.get();
+    }
+
     public boolean isNewer(@Nullable OutageScheduleResponse incoming) {
         if (incoming == null || incoming.publishedAt() == null) {
             return false;
