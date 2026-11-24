@@ -1,6 +1,7 @@
 package dev.vitalii.dtekscraper.core.service;
 
 import dev.vitalii.dtekscraper.core.cache.ScheduleCache;
+import dev.vitalii.dtekscraper.core.exception.InvalidGroupNameException;
 import dev.vitalii.dtekscraper.core.util.DtekConstants;
 import dev.vitalii.dtekscraper.web.dto.response.ScheduleResponse;
 import lombok.RequiredArgsConstructor;
@@ -66,7 +67,7 @@ public class ScheduleService {
                 .stream()
                 .filter(group -> groupName.equalsIgnoreCase(group.name()))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("No group found with name: " + groupName));
+                .orElseThrow(() -> new InvalidGroupNameException(groupName));
     }
 
     private boolean isTodayOrFuture(LocalDate targetDate, LocalDate referenceDate) {

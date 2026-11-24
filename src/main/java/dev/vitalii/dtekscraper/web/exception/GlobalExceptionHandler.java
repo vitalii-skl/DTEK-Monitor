@@ -1,5 +1,6 @@
 package dev.vitalii.dtekscraper.web.exception;
 
+import dev.vitalii.dtekscraper.core.exception.InvalidGroupNameException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -47,5 +48,18 @@ public class GlobalExceptionHandler {
         detail.setProperty("timestamp", Instant.now());
 
         return detail;
+    }
+
+    @ExceptionHandler(InvalidGroupNameException.class)
+    public ProblemDetail handleInvalidGroupNameException(InvalidGroupNameException e) {
+        final ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                e.getMessage()
+        );
+
+        problem.setTitle("Invalid Outage Group");
+        problem.setProperty("timestamp", Instant.now());
+
+        return problem;
     }
 }
