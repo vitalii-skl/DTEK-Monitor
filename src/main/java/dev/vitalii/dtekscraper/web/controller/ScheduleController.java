@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RequiredArgsConstructor
@@ -17,8 +18,9 @@ public class ScheduleController {
 
 
     @GetMapping
-    public ResponseEntity<ScheduleResponse> schedules() {
-        return scheduleService.schedules()
+    public ResponseEntity<ScheduleResponse> schedules(
+            @RequestParam(required = false) String group) {
+        return scheduleService.schedules(group)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }

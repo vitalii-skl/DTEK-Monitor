@@ -18,11 +18,12 @@ public class ScheduleService {
     private final ScheduleCache scheduleCache;
 
 
-    public Optional<ScheduleResponse> schedules() {
+    public Optional<ScheduleResponse> schedules(String group) {
         return scheduleCache.getActiveSchedule()
                 .or(this::loadAndCacheSnapshot)
                 .filter(response -> response.publishedAt() != null)
-                .map(this::filterActiveDays);
+                .map(this::filterActiveDays)
+                .map(response -> filterByGroup(response, group));
     }
 
     private Optional<ScheduleResponse> loadAndCacheSnapshot() {
@@ -45,6 +46,27 @@ public class ScheduleService {
                 .toList();
 
         return new ScheduleResponse(response.publishedAt(), activeDays);
+    }
+
+    private ScheduleResponse filterByGroup(ScheduleResponse response, String group) {
+        if (group == null) {
+            return response;
+        }
+
+        final List<ScheduleResponse.Day> daysWithGroup = response.days()
+                .stream()
+                .map(day -> new ScheduleResponse.Day(day.date(), List.of(findGroup(day, group))))
+                .toList();
+
+        return new ScheduleResponse(response.publishedAt(), daysWithGroup);
+    }
+
+    private ScheduleResponse.Group findGroup(ScheduleResponse.Day day, String groupName) {
+        return day.groups()
+                .stream()
+                .filter(group -> groupName.equalsIgnoreCase(group.name()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("No group found with name: " + groupName));
     }
 
     private boolean isTodayOrFuture(LocalDate targetDate, LocalDate referenceDate) {
