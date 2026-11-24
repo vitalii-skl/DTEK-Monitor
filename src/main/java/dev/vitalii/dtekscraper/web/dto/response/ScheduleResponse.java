@@ -7,19 +7,19 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-public record OutageScheduleResponse(
+public record ScheduleResponse(
         Instant publishedAt,
-        List<DailyScheduleDto> days
+        List<Day> days
 ) {
-    public record DailyScheduleDto(
+    public record Day(
             LocalDate date,
-            List<GroupScheduleDto> groups
+            List<Group> groups
     ) {
     }
 
-    public record GroupScheduleDto(
+    public record Group(
             String name,
-            Map<String, PowerStatus> schedule
+            Map<String, PowerStatus> hours
     ) {
     }
 }

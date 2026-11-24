@@ -5,7 +5,7 @@ import dev.vitalii.dtekscraper.core.util.DtekConstants;
 import dev.vitalii.dtekscraper.core.util.DtekDateTimeConverter;
 import dev.vitalii.dtekscraper.core.util.GroupScheduleComparator;
 import dev.vitalii.dtekscraper.integration.dto.CheckDisconUpdateResponse;
-import dev.vitalii.dtekscraper.web.dto.response.OutageScheduleResponse;
+import dev.vitalii.dtekscraper.web.dto.response.ScheduleResponse;
 import org.mapstruct.Mapper;
 
 import java.time.Instant;
@@ -15,11 +15,11 @@ import java.util.*;
 @Mapper
 public interface ScheduleMapper {
 
-    default OutageScheduleResponse toWebDto(CheckDisconUpdateResponse response) {
+    default ScheduleResponse toWebDto(CheckDisconUpdateResponse response) {
         if (response == null
                 || response.result() == Boolean.FALSE
                 || response.fact() == null) {
-            return new OutageScheduleResponse(null, List.of());
+            return new ScheduleResponse(null, List.of());
         }
 
         final Instant publishedAt = DtekDateTimeConverter.toInstant(response.fact().update());
@@ -27,15 +27,15 @@ public interface ScheduleMapper {
         final Map<String, Map<String, Map<String, String>>> rawData = response.fact().data();
 
         if (rawData == null) {
-            return new OutageScheduleResponse(null, List.of());
+            return new ScheduleResponse(null, List.of());
         }
 
-        final List<OutageScheduleResponse.DailyScheduleDto> dailySchedules = new ArrayList<>();
+        final List<ScheduleResponse.Day> days = new ArrayList<>();
 
         rawData.forEach((timestampKey, groupsMap) -> {
             final LocalDate date = parseDtekTimestamp(timestampKey);
 
-            final List<OutageScheduleResponse.GroupScheduleDto> groupSchedules = new ArrayList<>();
+            final List<ScheduleResponse.Group> groupSchedules = new ArrayList<>();
 
             groupsMap.forEach((groupName, hoursMap) -> {
                 groupSchedules.add(mapGroupSchedule(groupName, hoursMap));
@@ -43,15 +43,15 @@ public interface ScheduleMapper {
 
             groupSchedules.sort(GroupScheduleComparator.INSTANCE);
 
-            dailySchedules.add(new OutageScheduleResponse.DailyScheduleDto(date, groupSchedules));
+            days.add(new ScheduleResponse.Day(date, groupSchedules));
         });
 
-        dailySchedules.sort(Comparator.comparing(OutageScheduleResponse.DailyScheduleDto::date));
+        days.sort(Comparator.comparing(ScheduleResponse.Day::date));
 
-        return new OutageScheduleResponse(publishedAt, dailySchedules);
+        return new ScheduleResponse(publishedAt, days);
     }
 
-    private OutageScheduleResponse.GroupScheduleDto mapGroupSchedule(String groupName, Map<String, String> hoursMap) {
+    private ScheduleResponse.Group mapGroupSchedule(String groupName, Map<String, String> hoursMap) {
         final Map<String, PowerStatus> schedule = new LinkedHashMap<>();
 
         for (int i = 1; i <= 24; i++) {
@@ -64,7 +64,7 @@ public interface ScheduleMapper {
             }
         }
 
-        return new OutageScheduleResponse.GroupScheduleDto(groupName, schedule);
+        return new ScheduleResponse.Group(groupName, schedule);
     }
 
     private LocalDate parseDtekTimestamp(String timestampString) {

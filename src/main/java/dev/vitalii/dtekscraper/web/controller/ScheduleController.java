@@ -1,7 +1,7 @@
 package dev.vitalii.dtekscraper.web.controller;
 
 import dev.vitalii.dtekscraper.core.service.ScheduleService;
-import dev.vitalii.dtekscraper.web.dto.response.OutageScheduleResponse;
+import dev.vitalii.dtekscraper.web.dto.response.ScheduleResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,7 +17,7 @@ public class ScheduleController {
 
 
     @GetMapping
-    public ResponseEntity<OutageScheduleResponse> schedules() {
+    public ResponseEntity<ScheduleResponse> schedules() {
         return scheduleService.schedules()
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent().build());

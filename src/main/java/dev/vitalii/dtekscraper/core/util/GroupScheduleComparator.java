@@ -1,6 +1,6 @@
 package dev.vitalii.dtekscraper.core.util;
 
-import dev.vitalii.dtekscraper.web.dto.response.OutageScheduleResponse;
+import dev.vitalii.dtekscraper.web.dto.response.ScheduleResponse;
 
 import java.util.Comparator;
 import java.util.List;
@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-public class GroupScheduleComparator implements Comparator<OutageScheduleResponse.GroupScheduleDto> {
+public class GroupScheduleComparator implements Comparator<ScheduleResponse.Group> {
 
     private static final List<String> PREDEFINED_ORDER = List.of(
             "GPV1.1", "GPV1.2", "GPV2.1", "GPV2.2", "GPV3.1", "GPV3.2", "GPV4.1", "GPV4.2", "GPV5.1", "GPV5.2",
@@ -34,8 +34,8 @@ public class GroupScheduleComparator implements Comparator<OutageScheduleRespons
 
     @Override
     public int compare(
-            OutageScheduleResponse.GroupScheduleDto lhsDto,
-            OutageScheduleResponse.GroupScheduleDto rhsDto) {
+            ScheduleResponse.Group lhsDto,
+            ScheduleResponse.Group rhsDto) {
         return Integer.compare(
                 ORDER_MAP.getOrDefault(lhsDto.name(), Integer.MAX_VALUE),
                 ORDER_MAP.getOrDefault(rhsDto.name(), Integer.MAX_VALUE));

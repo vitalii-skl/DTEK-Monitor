@@ -3,7 +3,7 @@ package dev.vitalii.dtekscraper.core.service;
 import dev.vitalii.dtekscraper.core.entity.ScheduleSnapshot;
 import dev.vitalii.dtekscraper.core.mapper.ScheduleSnapshotMapper;
 import dev.vitalii.dtekscraper.core.repository.ScheduleSnapshotRepository;
-import dev.vitalii.dtekscraper.web.dto.response.OutageScheduleResponse;
+import dev.vitalii.dtekscraper.web.dto.response.ScheduleResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,22 +19,22 @@ public class ScheduleSnapshotService {
 
 
     @Transactional
-    public void saveSnapshot(OutageScheduleResponse response) {
+    public void saveSnapshot(ScheduleResponse response) {
         scheduleSnapshotRepository.save(
                 new ScheduleSnapshot(
                         response.publishedAt(),
-                        scheduleSnapshotMapper.toDailySchedules(response.days())
+                        scheduleSnapshotMapper.toModels(response.days())
                 )
         );
     }
 
     @Transactional(readOnly = true)
-    public Optional<OutageScheduleResponse> findLatestSnapshot() {
+    public Optional<ScheduleResponse> findLatestSnapshot() {
         return scheduleSnapshotRepository.findFirstByOrderByPublishedAtDesc()
                 .map(snapshot ->
-                        new OutageScheduleResponse(
+                        new ScheduleResponse(
                                 snapshot.getPublishedAt(),
-                                scheduleSnapshotMapper.toDailyScheduleDtos(snapshot.getDays())
+                                scheduleSnapshotMapper.toResponse(snapshot.getDays())
                         )
                 );
     }

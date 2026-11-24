@@ -6,7 +6,7 @@ import dev.vitalii.dtekscraper.core.util.DtekDateTimeConverter;
 import dev.vitalii.dtekscraper.integration.DtekScraperService;
 import dev.vitalii.dtekscraper.integration.dto.CheckDisconUpdateRequest;
 import dev.vitalii.dtekscraper.integration.dto.CheckDisconUpdateResponse;
-import dev.vitalii.dtekscraper.web.dto.response.OutageScheduleResponse;
+import dev.vitalii.dtekscraper.web.dto.response.ScheduleResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
@@ -29,7 +29,7 @@ public class ScheduleSyncService {
                             DtekDateTimeConverter.toDtekString(scheduleCache.getLastPublishedAt()))
             );
 
-            final OutageScheduleResponse response = scheduleMapper.toWebDto(rawResponse);
+            final ScheduleResponse response = scheduleMapper.toWebDto(rawResponse);
 
             if (isEmptySchedule(response)) {
                 log.info("Received empty schedule payload from DTEK; keeping existing cache.");
@@ -48,7 +48,7 @@ public class ScheduleSyncService {
         }
     }
 
-    private boolean isEmptySchedule(OutageScheduleResponse response) {
+    private boolean isEmptySchedule(ScheduleResponse response) {
         return response == null
                 || response.publishedAt() == null
                 || response.days() == null

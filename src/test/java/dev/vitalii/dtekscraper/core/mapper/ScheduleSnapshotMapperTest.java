@@ -1,10 +1,9 @@
 package dev.vitalii.dtekscraper.core.mapper;
 
 import dev.vitalii.dtekscraper.core.enums.PowerStatus;
-import dev.vitalii.dtekscraper.core.model.DailySchedule;
-import dev.vitalii.dtekscraper.core.model.DailySchedule.GroupSchedule;
-import dev.vitalii.dtekscraper.web.dto.response.OutageScheduleResponse.DailyScheduleDto;
-import dev.vitalii.dtekscraper.web.dto.response.OutageScheduleResponse.GroupScheduleDto;
+import dev.vitalii.dtekscraper.core.model.Day;
+import dev.vitalii.dtekscraper.core.model.Day.Group;
+import dev.vitalii.dtekscraper.web.dto.response.ScheduleResponse;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
 
@@ -22,56 +21,56 @@ class ScheduleSnapshotMapperTest {
     @Test
     void toDailySchedules_mapsNestedRecordsCorrectly() {
         final LocalDate date = LocalDate.of(2026, 11, 22);
-        final Map<String, PowerStatus> schedule = Map.of(
+        final Map<String, PowerStatus> hours = Map.of(
                 "00:00", PowerStatus.AVAILABLE,
                 "01:00", PowerStatus.OUTAGE
         );
 
-        final List<DailyScheduleDto> input = List.of(
-                new DailyScheduleDto(date, List.of(new GroupScheduleDto("GPV1.1", schedule))),
-                new DailyScheduleDto(date, List.of(new GroupScheduleDto("GPV2.1", schedule)))
+        final List<ScheduleResponse.Day> response = List.of(
+                new ScheduleResponse.Day(date, List.of(new ScheduleResponse.Group("GPV1.1", hours))),
+                new ScheduleResponse.Day(date, List.of(new ScheduleResponse.Group("GPV2.1", hours)))
         );
 
-        final List<DailySchedule> result = mapper.toDailySchedules(input);
+        final List<Day> model = mapper.toModels(response);
 
-        assertThat(result)
+        assertThat(model)
                 .containsExactly(
-                        new DailySchedule(date, List.of(new GroupSchedule("GPV1.1", schedule))),
-                        new DailySchedule(date, List.of(new GroupSchedule("GPV2.1", schedule)))
+                        new Day(date, List.of(new Group("GPV1.1", hours))),
+                        new Day(date, List.of(new Group("GPV2.1", hours)))
                 );
     }
 
     @Test
     void toDailyScheduleDtos_mapsNestedRecordsCorrectly() {
         final LocalDate date = LocalDate.of(2026, 11, 22);
-        final Map<String, PowerStatus> schedule = Map.of(
+        final Map<String, PowerStatus> hours = Map.of(
                 "00:00", PowerStatus.AVAILABLE,
                 "01:00", PowerStatus.OUTAGE
         );
 
-        final List<DailySchedule> input = List.of(
-                new DailySchedule(date, List.of(new GroupSchedule("GPV1.1", schedule))),
-                new DailySchedule(date, List.of(new GroupSchedule("GPV2.1", schedule)))
+        final List<Day> model = List.of(
+                new Day(date, List.of(new Group("GPV1.1", hours))),
+                new Day(date, List.of(new Group("GPV2.1", hours)))
         );
 
-        final List<DailyScheduleDto> result = mapper.toDailyScheduleDtos(input);
+        final List<ScheduleResponse.Day> response = mapper.toResponse(model);
 
-        assertThat(result)
+        assertThat(response)
                 .containsExactly(
-                        new DailyScheduleDto(date, List.of(new GroupScheduleDto("GPV1.1", schedule))),
-                        new DailyScheduleDto(date, List.of(new GroupScheduleDto("GPV2.1", schedule)))
+                        new ScheduleResponse.Day(date, List.of(new ScheduleResponse.Group("GPV1.1", hours))),
+                        new ScheduleResponse.Day(date, List.of(new ScheduleResponse.Group("GPV2.1", hours)))
                 );
     }
 
     @Test
     void returnsNullWhenInputIsNull() {
-        assertThat(mapper.toDailySchedules(null)).isNull();
-        assertThat(mapper.toDailyScheduleDtos(null)).isNull();
+        assertThat(mapper.toModels(null)).isNull();
+        assertThat(mapper.toResponse(null)).isNull();
     }
 
     @Test
     void returnsEmptyListWhenInputIsEmpty() {
-        assertThat(mapper.toDailySchedules(List.of())).isEmpty();
-        assertThat(mapper.toDailyScheduleDtos(List.of())).isEmpty();
+        assertThat(mapper.toModels(List.of())).isEmpty();
+        assertThat(mapper.toResponse(List.of())).isEmpty();
     }
 }

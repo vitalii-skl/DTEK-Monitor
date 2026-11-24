@@ -6,13 +6,13 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-public record DailySchedule(
+public record Day(
         LocalDate date,
-        List<GroupSchedule> groups
+        List<Group> groups
 ) {
-    public record GroupSchedule(
+    public record Group(
             String name,
-            Map<String, PowerStatus> schedule
+            Map<String, PowerStatus> hours
     ) {
     }
 }
