@@ -67,7 +67,14 @@ public class ScheduleService {
                 .stream()
                 .filter(group -> groupName.equalsIgnoreCase(group.name()))
                 .findFirst()
-                .orElseThrow(() -> new InvalidGroupNameException(groupName));
+                .orElseThrow(() -> new InvalidGroupNameException(groupName, collectAvailableGroups(day)));
+    }
+
+    private List<String> collectAvailableGroups(ScheduleResponse.Day day) {
+        return day.groups()
+                .stream()
+                .map(ScheduleResponse.Group::name)
+                .toList();
     }
 
     private boolean isTodayOrFuture(LocalDate targetDate, LocalDate referenceDate) {

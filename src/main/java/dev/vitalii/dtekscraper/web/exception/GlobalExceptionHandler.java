@@ -59,6 +59,8 @@ public class GlobalExceptionHandler {
 
         problem.setTitle("Invalid Outage Group");
         problem.setProperty("timestamp", Instant.now());
+        problem.setProperty("requestedGroup", e.getRequestedGroup());
+        problem.setProperty("availableGroups", e.getAvailableGroups());
 
         return problem;
     }
