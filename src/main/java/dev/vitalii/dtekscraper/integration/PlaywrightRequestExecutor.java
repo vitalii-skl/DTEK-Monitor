@@ -33,6 +33,11 @@ class PlaywrightRequestExecutor {
             throw new DtekException(response.status(), response.text());
         }
 
+        final String contentType = response.headers().get("content-type");
+        if (contentType == null || !contentType.startsWith("application/json")) {
+            return "{}";
+        }
+
         return response.text();
     }
 
