@@ -1,67 +1,57 @@
 package dev.vitalii.dtekscraper.web.exception;
 
 import dev.vitalii.dtekscraper.core.exception.InvalidGroupNameException;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import tools.jackson.core.JacksonException;
 
-import java.time.Instant;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
-@RequiredArgsConstructor
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
-        final ProblemDetail detail = ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_REQUEST,
-                "The request contains invalid parameters");
-
-        final Map<String, String> errors = new HashMap<>();
-        e.getBindingResult()
+        final Map<String, String> errors = e.getBindingResult()
                 .getFieldErrors()
-                .forEach(error -> {
-                    errors.put(error.getField(), error.getDefaultMessage());
-                });
+                .stream()
+                .collect(Collectors.toMap(
+                        FieldError::getField,
+                        fieldError -> fieldError.getDefaultMessage() != null
+                                ? fieldError.getDefaultMessage()
+                                : "Invalid value",
+                        (existing, _) -> existing, // keeps first message if multiple errors on same field
+                        LinkedHashMap::new
+                ));
 
-        detail.setTitle("Validation Failed");
-        detail.setProperty("invalidParams", errors);
-        detail.setProperty("timestamp", Instant.now());
-
-        return detail;
+        return ProblemDetailBuilder.forStatus(HttpStatus.BAD_REQUEST)
+                .detail("The request contains invalid parameters")
+                .title("Validation Failed")
+                .addProperty("invalidParams", errors)
+                .build();
     }
 
     @ExceptionHandler(JacksonException.class)
     public ProblemDetail handleJacksonException(JacksonException e) {
-        final ProblemDetail detail = ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_GATEWAY,
-                "Failed to parse data from the external provider."
-        );
-
-        detail.setTitle("Upstream Integration Error");
-        detail.setProperty("timestamp", Instant.now());
-
-        return detail;
+        return ProblemDetailBuilder.forStatus(HttpStatus.BAD_GATEWAY)
+                .detail("Failed to parse data from the external provider.")
+                .title("Upstream Integration Error")
+                .build();
     }
 
     @ExceptionHandler(InvalidGroupNameException.class)
     public ProblemDetail handleInvalidGroupNameException(InvalidGroupNameException e) {
-        final ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_REQUEST,
-                e.getMessage()
-        );
-
-        problem.setTitle("Invalid Outage Group");
-        problem.setProperty("timestamp", Instant.now());
-        problem.setProperty("requestedGroup", e.getRequestedGroup());
-        problem.setProperty("availableGroups", e.getAvailableGroups());
-
-        return problem;
+        return ProblemDetailBuilder.forStatus(HttpStatus.BAD_REQUEST)
+                .detail(e.getMessage())
+                .title("Invalid Outage Group")
+                .addProperty("requestedGroup", e.getRequestedGroup())
+                .addProperty("availableGroups", e.getAvailableGroups())
+                .build();
     }
 }
