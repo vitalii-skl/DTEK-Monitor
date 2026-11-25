@@ -13,6 +13,7 @@ public class ScheduleCache {
 
     private final AtomicReference<ScheduleResponse> latestResponse = new AtomicReference<>();
 
+
     @Nullable
     public Instant getLastPublishedAt() {
         final ScheduleResponse current = latestResponse.get();
