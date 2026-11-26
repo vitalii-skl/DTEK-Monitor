@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 @Order(1)
 @RequiredArgsConstructor
 @Component
-public class ScheduleCacheWarmer {
+public class CacheWarmer {
 
     private final ScheduleCache scheduleCache;
     private final ScheduleSnapshotService scheduleSnapshotService;
