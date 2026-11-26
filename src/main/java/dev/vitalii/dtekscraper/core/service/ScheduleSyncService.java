@@ -1,12 +1,13 @@
 package dev.vitalii.dtekscraper.core.service;
 
 import dev.vitalii.dtekscraper.core.cache.ScheduleCache;
+import dev.vitalii.dtekscraper.core.entity.ScheduleSnapshot;
 import dev.vitalii.dtekscraper.core.mapper.ScheduleMapper;
+import dev.vitalii.dtekscraper.core.model.Schedule;
 import dev.vitalii.dtekscraper.core.util.DtekDateTimeConverter;
 import dev.vitalii.dtekscraper.integration.DtekScraperService;
 import dev.vitalii.dtekscraper.integration.dto.CheckDisconUpdateRequest;
 import dev.vitalii.dtekscraper.integration.dto.CheckDisconUpdateResponse;
-import dev.vitalii.dtekscraper.web.dto.response.ScheduleResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
@@ -29,29 +30,29 @@ public class ScheduleSyncService {
                             DtekDateTimeConverter.toDtekString(scheduleCache.getLastPublishedAt()))
             );
 
-            final ScheduleResponse response = scheduleMapper.toWebDto(rawResponse);
+            final Schedule schedule = scheduleMapper.toModel(rawResponse);
 
-            if (isEmptySchedule(response)) {
+            if (isEmptySchedule(schedule)) {
                 log.info("Received empty schedule payload from DTEK; keeping existing cache.");
                 return;
             }
 
-            if (scheduleCache.isNewer(response)) {
-                scheduleSnapshotService.saveSnapshot(response);
-                scheduleCache.updateIfNewer(response);
-                log.info("Persisted and cached new DTEK schedule: publishedAt={}", response.publishedAt());
+            if (scheduleCache.isNewer(schedule)) {
+                scheduleSnapshotService.saveSnapshot(new ScheduleSnapshot(schedule.publishedAt(), schedule.days()));
+                scheduleCache.updateIfNewer(schedule);
+                log.info("Persisted and cached new DTEK schedule: publishedAt={}", schedule.publishedAt());
             } else {
-                log.info("DTEK schedule unchanged: publishedAt={}", response.publishedAt());
+                log.info("DTEK schedule unchanged: publishedAt={}", schedule.publishedAt());
             }
         } catch (Exception e) {
             log.error("Failed to sync DTEK schedule", e);
         }
     }
 
-    private boolean isEmptySchedule(ScheduleResponse response) {
-        return response == null
-                || response.publishedAt() == null
-                || response.days() == null
-                || response.days().isEmpty();
+    private boolean isEmptySchedule(Schedule schedule) {
+        return schedule == null
+                || schedule.publishedAt() == null
+                || schedule.days() == null
+                || schedule.days().isEmpty();
     }
 }

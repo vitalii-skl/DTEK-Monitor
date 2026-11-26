@@ -1,6 +1,7 @@
 package dev.vitalii.dtekscraper.core.bootstrap;
 
 import dev.vitalii.dtekscraper.core.cache.ScheduleCache;
+import dev.vitalii.dtekscraper.core.model.Schedule;
 import dev.vitalii.dtekscraper.core.service.ScheduleSnapshotService;
 import dev.vitalii.dtekscraper.core.service.ScheduleSyncService;
 import lombok.RequiredArgsConstructor;
@@ -31,11 +32,13 @@ public class CacheWarmer {
     }
 
     private void warmupCacheFromDatabase() {
-        scheduleSnapshotService.findLatestSnapshot().ifPresentOrElse(snapshot -> {
-                    scheduleCache.updateIfNewer(snapshot);
-                    log.info("Warmed cache from database snapshot: published_at={}", snapshot.publishedAt());
-                },
-                () -> log.info("No schedule snapshots found in database to warm cache.")
-        );
+        scheduleSnapshotService.findLatest()
+                .map(snapshot -> new Schedule(snapshot.getPublishedAt(), snapshot.getDays()))
+                .ifPresentOrElse(schedule -> {
+                            scheduleCache.updateIfNewer(schedule);
+                            log.info("Warmed cache from database snapshot: published_at={}", schedule.publishedAt());
+                        },
+                        () -> log.info("No schedule snapshots found in database to warm cache.")
+                );
     }
 }
