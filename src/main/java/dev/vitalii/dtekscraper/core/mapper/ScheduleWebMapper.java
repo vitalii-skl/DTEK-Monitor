@@ -5,7 +5,7 @@ import dev.vitalii.dtekscraper.web.dto.response.ScheduleResponse;
 import org.mapstruct.Mapper;
 
 @Mapper
-public interface ScheduleResponseMapper {
+public interface ScheduleWebMapper {
 
     ScheduleResponse toResponse(Schedule schedule);
 }

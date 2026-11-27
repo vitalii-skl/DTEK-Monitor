@@ -15,9 +15,9 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class ScheduleResponseMapperTest {
+class ScheduleWebMapperTest {
 
-    private final ScheduleResponseMapper mapper = Mappers.getMapper(ScheduleResponseMapper.class);
+    private final ScheduleWebMapper mapper = Mappers.getMapper(ScheduleWebMapper.class);
 
     @Test
     @DisplayName("Should successfully map Schedule domain model to ScheduleResponse DTO")

@@ -1,6 +1,6 @@
 package dev.vitalii.dtekscraper.web.controller;
 
-import dev.vitalii.dtekscraper.core.mapper.GroupResponseMapper;
+import dev.vitalii.dtekscraper.core.mapper.GroupWebMapper;
 import dev.vitalii.dtekscraper.core.service.GroupService;
 import dev.vitalii.dtekscraper.web.dto.response.GroupResponse;
 import lombok.RequiredArgsConstructor;
@@ -16,11 +16,11 @@ import java.util.List;
 public class GroupController {
 
     private final GroupService groupService;
-    private final GroupResponseMapper groupResponseMapper;
+    private final GroupWebMapper groupWebMapper;
 
 
     @GetMapping
     public List<GroupResponse> getActiveGroups() {
-        return groupResponseMapper.toResponses(groupService.getActiveGroups());
+        return groupWebMapper.toResponses(groupService.getActiveGroups());
     }
 }

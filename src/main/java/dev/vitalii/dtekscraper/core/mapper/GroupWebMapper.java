@@ -7,7 +7,7 @@ import org.mapstruct.Mapper;
 import java.util.List;
 
 @Mapper
-public interface GroupResponseMapper {
+public interface GroupWebMapper {
 
     List<GroupResponse> toResponses(List<OutageGroup> groups);
 }

@@ -1,6 +1,6 @@
 package dev.vitalii.dtekscraper.web.controller;
 
-import dev.vitalii.dtekscraper.core.mapper.ScheduleResponseMapper;
+import dev.vitalii.dtekscraper.core.mapper.ScheduleWebMapper;
 import dev.vitalii.dtekscraper.core.service.ScheduleService;
 import dev.vitalii.dtekscraper.web.dto.response.ScheduleResponse;
 import lombok.RequiredArgsConstructor;
@@ -16,14 +16,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class ScheduleController {
 
     private final ScheduleService scheduleService;
-    private final ScheduleResponseMapper scheduleResponseMapper;
+    private final ScheduleWebMapper scheduleWebMapper;
 
 
     @GetMapping
     public ResponseEntity<ScheduleResponse> getActiveSchedule(
             @RequestParam(required = false) String group) {
         return scheduleService.getActiveSchedule(group)
-                .map(scheduleResponseMapper::toResponse)
+                .map(scheduleWebMapper::toResponse)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
