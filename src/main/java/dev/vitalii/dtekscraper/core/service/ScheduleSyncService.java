@@ -2,7 +2,7 @@ package dev.vitalii.dtekscraper.core.service;
 
 import dev.vitalii.dtekscraper.core.cache.ScheduleCache;
 import dev.vitalii.dtekscraper.core.entity.ScheduleSnapshot;
-import dev.vitalii.dtekscraper.core.mapper.ScheduleMapper;
+import dev.vitalii.dtekscraper.core.mapper.DtekPayloadMapper;
 import dev.vitalii.dtekscraper.core.model.Schedule;
 import dev.vitalii.dtekscraper.core.util.DtekDateTimeConverter;
 import dev.vitalii.dtekscraper.integration.DtekScraperService;
@@ -20,7 +20,7 @@ public class ScheduleSyncService {
     private final ScheduleCache scheduleCache;
     private final ScheduleSnapshotService scheduleSnapshotService;
     private final DtekScraperService dtekScraperService;
-    private final ScheduleMapper scheduleMapper;
+    private final DtekPayloadMapper dtekPayloadMapper;
 
 
     public void sync() {
@@ -30,7 +30,7 @@ public class ScheduleSyncService {
                             DtekDateTimeConverter.toDtekString(scheduleCache.getLastPublishedAt()))
             );
 
-            final Schedule schedule = scheduleMapper.toModel(rawResponse);
+            final Schedule schedule = dtekPayloadMapper.toModel(rawResponse);
 
             if (isEmptySchedule(schedule)) {
                 log.info("Received empty schedule payload from DTEK; keeping existing cache.");

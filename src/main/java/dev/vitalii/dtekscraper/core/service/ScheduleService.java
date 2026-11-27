@@ -2,6 +2,7 @@ package dev.vitalii.dtekscraper.core.service;
 
 import dev.vitalii.dtekscraper.core.cache.ScheduleCache;
 import dev.vitalii.dtekscraper.core.exception.InvalidGroupNameException;
+import dev.vitalii.dtekscraper.core.mapper.ScheduleSnapshotMapper;
 import dev.vitalii.dtekscraper.core.model.Day;
 import dev.vitalii.dtekscraper.core.model.Schedule;
 import dev.vitalii.dtekscraper.core.util.DtekConstants;
@@ -18,61 +19,66 @@ public class ScheduleService {
 
     private final ScheduleSnapshotService scheduleSnapshotService;
     private final ScheduleCache scheduleCache;
+    private final ScheduleSnapshotMapper scheduleSnapshotMapper;
 
 
     public Optional<Schedule> getActiveSchedule(String group) {
         return scheduleCache.getActiveSchedule()
-                .or(this::loadAndCacheSnapshot)
+                .or(this::loadSnapshotAndCacheModel)
                 .filter(schedule -> schedule.publishedAt() != null)
                 .map(this::filterActiveDays)
                 .map(schedule -> filterByGroup(schedule, group));
     }
 
-    private Optional<Schedule> loadAndCacheSnapshot() {
+    private Optional<Schedule> loadSnapshotAndCacheModel() {
         final Optional<Schedule> schedule = scheduleSnapshotService.findLatest()
-                .map(s -> new Schedule(s.getPublishedAt(), s.getDays()));
+                .map(scheduleSnapshotMapper::toModel);
 
         schedule.ifPresent(scheduleCache::updateIfNewer);
 
         return schedule;
     }
 
-    private Schedule filterActiveDays(Schedule response) {
-        if (response.days() == null) {
-            return response;
+    private Schedule filterActiveDays(Schedule schedule) {
+        if (schedule.days() == null) {
+            return schedule;
         }
 
         final LocalDate today = LocalDate.now(DtekConstants.KYIV_ZONE);
-        final List<Day> activeDays = response.days()
+
+        final List<Day> activeDays = schedule.days()
                 .stream()
                 .filter(day -> isTodayOrFuture(day.date(), today))
                 .toList();
 
-        return new Schedule(response.publishedAt(), activeDays);
+        return new Schedule(schedule.publishedAt(), activeDays);
     }
 
-    private Schedule filterByGroup(Schedule response, String group) {
+    private Schedule filterByGroup(Schedule schedule, String group) {
         if (group == null) {
-            return response;
+            return schedule;
         }
 
-        final List<Day> daysWithGroup = response.days()
+        final List<Day> daysWithGroup = schedule.days()
                 .stream()
-                .map(day -> new Day(day.date(), List.of(findGroup(day, group))))
+                .map(day -> {
+                    final Day.Group pickedGroup = pickGroupFromDay(day, group);
+                    return new Day(day.date(), List.of(pickedGroup));
+                })
                 .toList();
 
-        return new Schedule(response.publishedAt(), daysWithGroup);
+        return new Schedule(schedule.publishedAt(), daysWithGroup);
     }
 
-    private Day.Group findGroup(Day day, String groupName) {
+    private Day.Group pickGroupFromDay(Day day, String groupName) {
         return day.groups()
                 .stream()
                 .filter(group -> groupName.equalsIgnoreCase(group.name()))
                 .findFirst()
-                .orElseThrow(() -> new InvalidGroupNameException(groupName, collectAvailableGroups(day)));
+                .orElseThrow(() -> new InvalidGroupNameException(groupName, collectAvailableGroupNames(day)));
     }
 
-    private List<String> collectAvailableGroups(Day day) {
+    private List<String> collectAvailableGroupNames(Day day) {
         return day.groups()
                 .stream()
                 .map(Day.Group::name)

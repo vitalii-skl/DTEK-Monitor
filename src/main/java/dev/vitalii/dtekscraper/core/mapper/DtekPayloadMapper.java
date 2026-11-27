@@ -7,7 +7,6 @@ import dev.vitalii.dtekscraper.core.util.DtekConstants;
 import dev.vitalii.dtekscraper.core.util.DtekDateTimeConverter;
 import dev.vitalii.dtekscraper.core.util.GroupScheduleComparator;
 import dev.vitalii.dtekscraper.integration.dto.CheckDisconUpdateResponse;
-import dev.vitalii.dtekscraper.web.dto.response.ScheduleResponse;
 import org.mapstruct.Mapper;
 
 import java.time.Instant;
@@ -15,15 +14,13 @@ import java.time.LocalDate;
 import java.util.*;
 
 @Mapper
-public interface ScheduleMapper {
-
-    ScheduleResponse toResponse(Schedule schedule);
+public interface DtekPayloadMapper {
 
     default Schedule toModel(CheckDisconUpdateResponse response) {
         if (response == null
                 || response.result() == Boolean.FALSE
                 || response.fact() == null) {
-            return new Schedule(null, null);
+            return new Schedule(null, List.of());
         }
 
         final Instant publishedAt = DtekDateTimeConverter.toInstant(response.fact().update());
@@ -55,6 +52,13 @@ public interface ScheduleMapper {
         return new Schedule(publishedAt, days);
     }
 
+    private LocalDate parseDtekTimestamp(String timestampString) {
+        return Instant
+                .ofEpochSecond(Long.parseLong(timestampString))
+                .atZone(DtekConstants.KYIV_ZONE)
+                .toLocalDate();
+    }
+
     private Day.Group group(String name, Map<String, String> hours) {
         final Map<String, PowerStatus> slots = new LinkedHashMap<>();
 
@@ -66,12 +70,5 @@ public interface ScheduleMapper {
         }
 
         return new Day.Group(name, slots);
-    }
-
-    private LocalDate parseDtekTimestamp(String timestampString) {
-        return Instant
-                .ofEpochSecond(Long.parseLong(timestampString))
-                .atZone(DtekConstants.KYIV_ZONE)
-                .toLocalDate();
     }
 }
