@@ -1,6 +1,6 @@
 package dev.vitalii.dtekscraper.web.controller;
 
-import dev.vitalii.dtekscraper.core.model.StreetBuildings;
+import dev.vitalii.dtekscraper.web.mapper.StreetBuildingsWebMapper;
 import dev.vitalii.dtekscraper.core.service.BuildingService;
 import dev.vitalii.dtekscraper.web.dto.response.StreetBuildingsResponse;
 import lombok.RequiredArgsConstructor;
@@ -15,15 +15,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class BuildingController {
 
     private final BuildingService buildingService;
+    private final StreetBuildingsWebMapper streetBuildingsWebMapper;
 
 
     @GetMapping
     public StreetBuildingsResponse findBuildings(@RequestParam Long streetId) {
-        final StreetBuildings buildingNumbers = buildingService.findBuildingNumbers(streetId);
-
-        return new StreetBuildingsResponse(
-                buildingNumbers.streetName(),
-                buildingNumbers.buildingNumbers()
+        return streetBuildingsWebMapper.toResponse(
+                buildingService.findBuildingNumbers(streetId)
         );
     }
 }

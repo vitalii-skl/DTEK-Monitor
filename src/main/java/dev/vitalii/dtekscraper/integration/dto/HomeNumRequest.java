@@ -8,4 +8,7 @@ public record HomeNumRequest(
         @Nullable String houseNum,
         @Nullable String updateFact
 ) {
+    public static HomeNumRequest forStreet(String street) {
+        return new HomeNumRequest(street, null, null);
+    }
 }
