@@ -14,7 +14,7 @@ import java.time.LocalDate;
 import java.util.*;
 
 @Mapper
-public interface DtekPayloadMapper {
+public interface DtekScheduleMapper {
 
     default Schedule toModel(CheckDisconUpdateResponse response) {
         if (response == null

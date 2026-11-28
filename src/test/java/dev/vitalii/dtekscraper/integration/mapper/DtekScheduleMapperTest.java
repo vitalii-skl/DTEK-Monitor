@@ -20,9 +20,9 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.entry;
 
-class DtekPayloadMapperTest {
+class DtekScheduleMapperTest {
 
-    private final DtekPayloadMapper mapper = Mappers.getMapper(DtekPayloadMapper.class);
+    private final DtekScheduleMapper mapper = Mappers.getMapper(DtekScheduleMapper.class);
 
 
     @Test
