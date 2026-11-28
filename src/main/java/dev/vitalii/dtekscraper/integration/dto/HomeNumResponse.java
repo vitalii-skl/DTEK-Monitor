@@ -19,7 +19,7 @@ public record HomeNumResponse(
         Fact fact,
         Preset preset
 ) {
-    record Datum(
+    public record Datum(
             String sub_type,
             String start_date,
             String end_date,
@@ -30,14 +30,14 @@ public record HomeNumResponse(
     ) {
     }
 
-    record Fact(
+    public record Fact(
             Map<String, Map<String, Map<String, String>>> data,
             String update,
             Integer today
     ) {
     }
 
-    record Preset(
+    public record Preset(
             Map<String, String> days,
             Map<String, String> days_mini,
             Map<String, String> sch_names,
