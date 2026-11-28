@@ -1,7 +1,7 @@
 package dev.vitalii.dtekscraper.web.exception;
 
 import dev.vitalii.dtekscraper.core.exception.InvalidGroupNameException;
-import dev.vitalii.dtekscraper.core.exception.StreetNotFoundException;
+import dev.vitalii.dtekscraper.core.exception.NotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.validation.FieldError;
@@ -56,11 +56,11 @@ public class GlobalExceptionHandler {
                 .build();
     }
 
-    @ExceptionHandler(StreetNotFoundException.class)
-    public ProblemDetail handleStreetNotFoundException(StreetNotFoundException e) {
+    @ExceptionHandler(NotFoundException.class)
+    public ProblemDetail handleNotFoundException(NotFoundException e) {
         return ProblemDetailBuilder.forStatus(HttpStatus.NOT_FOUND)
                 .detail(e.getMessage())
-                .title("Street Not Found")
+                .title(e.getResourceName() + " Not Found")
                 .build();
     }
 }

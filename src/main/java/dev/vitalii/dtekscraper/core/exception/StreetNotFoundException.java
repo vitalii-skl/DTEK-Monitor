@@ -1,8 +1,8 @@
 package dev.vitalii.dtekscraper.core.exception;
 
-public class StreetNotFoundException extends RuntimeException {
+public class StreetNotFoundException extends NotFoundException {
 
-    public StreetNotFoundException(Long id) {
-        super("Street with id " + id + " not found.");
+    public StreetNotFoundException(Long streetId) {
+        super("Street", "ID", streetId);
     }
 }
