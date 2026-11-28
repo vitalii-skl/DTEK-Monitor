@@ -1,5 +1,7 @@
 package dev.vitalii.dtekscraper.core.service;
 
+import dev.vitalii.dtekscraper.core.entity.Street;
+import dev.vitalii.dtekscraper.core.exception.StreetNotFoundException;
 import dev.vitalii.dtekscraper.core.repository.StreetRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -18,5 +20,10 @@ public class StreetService {
             return streetRepository.findActiveStreetNames(pageable);
         }
         return streetRepository.findActiveStreetNames(query.trim(), pageable);
+    }
+
+    public Street findById(Long id) {
+        return streetRepository.findById(id)
+                .orElseThrow(() -> new StreetNotFoundException(id));
     }
 }
