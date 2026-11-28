@@ -1,6 +1,6 @@
 package dev.vitalii.dtekscraper.web.controller;
 
-import dev.vitalii.dtekscraper.core.mapper.GroupWebMapper;
+import dev.vitalii.dtekscraper.web.mapper.GroupWebMapper;
 import dev.vitalii.dtekscraper.core.service.GroupService;
 import dev.vitalii.dtekscraper.web.dto.response.GroupResponse;
 import lombok.RequiredArgsConstructor;

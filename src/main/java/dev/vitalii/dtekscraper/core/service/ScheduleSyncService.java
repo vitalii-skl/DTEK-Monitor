@@ -2,7 +2,7 @@ package dev.vitalii.dtekscraper.core.service;
 
 import dev.vitalii.dtekscraper.core.cache.ScheduleCache;
 import dev.vitalii.dtekscraper.core.entity.ScheduleSnapshot;
-import dev.vitalii.dtekscraper.core.mapper.DtekPayloadMapper;
+import dev.vitalii.dtekscraper.integration.mapper.DtekPayloadMapper;
 import dev.vitalii.dtekscraper.core.model.Schedule;
 import dev.vitalii.dtekscraper.core.util.DtekDateTimeConverter;
 import dev.vitalii.dtekscraper.integration.DtekScraperService;

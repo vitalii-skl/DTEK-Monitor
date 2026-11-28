@@ -1,4 +1,4 @@
-package dev.vitalii.dtekscraper.core.mapper;
+package dev.vitalii.dtekscraper.web.mapper;
 
 import dev.vitalii.dtekscraper.core.model.Schedule;
 import dev.vitalii.dtekscraper.web.dto.response.ScheduleResponse;

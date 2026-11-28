@@ -1,6 +1,6 @@
 package dev.vitalii.dtekscraper.web.controller;
 
-import dev.vitalii.dtekscraper.core.mapper.ScheduleWebMapper;
+import dev.vitalii.dtekscraper.web.mapper.ScheduleWebMapper;
 import dev.vitalii.dtekscraper.core.service.ScheduleService;
 import dev.vitalii.dtekscraper.web.dto.response.ScheduleResponse;
 import lombok.RequiredArgsConstructor;

@@ -1,4 +1,4 @@
-package dev.vitalii.dtekscraper.core.mapper;
+package dev.vitalii.dtekscraper.web.mapper;
 
 import dev.vitalii.dtekscraper.core.model.OutageGroup;
 import dev.vitalii.dtekscraper.web.dto.response.GroupResponse;

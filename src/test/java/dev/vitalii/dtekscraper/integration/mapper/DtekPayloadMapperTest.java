@@ -1,4 +1,4 @@
-package dev.vitalii.dtekscraper.core.mapper;
+package dev.vitalii.dtekscraper.integration.mapper;
 
 import dev.vitalii.dtekscraper.core.enums.PowerStatus;
 import dev.vitalii.dtekscraper.core.model.Day;
