@@ -23,7 +23,7 @@ public class StreetService {
     }
 
     public Street findById(Long id) {
-        return streetRepository.findById(id)
+        return streetRepository.findByIdAndDeactivatedAtIsNull(id)
                 .orElseThrow(() -> new StreetNotFoundException(id));
     }
 }

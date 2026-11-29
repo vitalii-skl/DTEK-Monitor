@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+
 @Repository
 public interface StreetRepository extends JpaRepository<Street, Long> {
 
@@ -27,4 +29,6 @@ public interface StreetRepository extends JpaRepository<Street, Long> {
             order by s.name
             """)
     Page<Street> findActiveStreetNames(@Param("query") String query, Pageable pageable);
+
+    Optional<Street> findByIdAndDeactivatedAtIsNull(Long id);
 }
