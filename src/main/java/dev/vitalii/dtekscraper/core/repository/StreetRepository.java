@@ -17,18 +17,16 @@ public interface StreetRepository extends JpaRepository<Street, Long> {
             select s
             from Street s
             where s.deactivatedAt is null
-            order by s.name
             """)
-    Page<Street> findActiveStreetNames(Pageable pageable);
+    Page<Street> findAllActive(Pageable pageable);
 
     @Query("""
             select s
             from Street s
             where s.deactivatedAt is null
                 and lower(s.name) like lower(concat('%', :query, '%') )
-            order by s.name
             """)
-    Page<Street> findActiveStreetNames(@Param("query") String query, Pageable pageable);
+    Page<Street> findAllActive(@Param("query") String query, Pageable pageable);
 
     Optional<Street> findByIdAndDeactivatedAtIsNull(Long id);
 }

@@ -17,9 +17,9 @@ public class StreetService {
 
     public Page<Street> streets(String query, Pageable pageable) {
         if (query == null || query.isBlank()) {
-            return streetRepository.findActiveStreetNames(pageable);
+            return streetRepository.findAllActive(pageable);
         }
-        return streetRepository.findActiveStreetNames(query.trim(), pageable);
+        return streetRepository.findAllActive(query.trim(), pageable);
     }
 
     public Street findById(Long id) {

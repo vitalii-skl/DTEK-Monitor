@@ -5,7 +5,6 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 
 public record StreetSearchRequest(
         @Size(max = 100)
@@ -16,14 +15,16 @@ public record StreetSearchRequest(
 
         @Min(1)
         @Max(100)
-        Integer size
+        Integer size,
+
+        SortRequest sort
 ) {
     public Pageable toPageable() {
         return PageRequest
                 .of(
                         page == null ? 0 : page,
                         size == null ? 20 : size,
-                        Sort.by("name").ascending()
+                        SortRequest.toSort(sort, "name")
                 );
     }
 }
