@@ -26,7 +26,7 @@ public interface StreetRepository extends JpaRepository<Street, Long> {
             where s.deactivatedAt is null
                 and lower(s.name) like lower(concat('%', :query, '%') )
             """)
-    Page<Street> findAllActive(@Param("query") String query, Pageable pageable);
+    Page<Street> findActive(@Param("query") String query, Pageable pageable);
 
     Optional<Street> findByIdAndDeactivatedAtIsNull(Long id);
 }

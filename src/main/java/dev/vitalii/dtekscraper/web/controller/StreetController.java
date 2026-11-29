@@ -22,10 +22,10 @@ public class StreetController {
 
 
     @GetMapping
-    public PageResponse<StreetResponse> streets(
+    public PageResponse<StreetResponse> findActiveStreets(
             @Valid @ModelAttribute StreetSearchRequest request) {
         return streetWebMapper.toPageResponse(
-                streetService.streets(request.query(), request.toPageable())
+                streetService.findActive(request.query(), request.toPageable())
         );
     }
 }
