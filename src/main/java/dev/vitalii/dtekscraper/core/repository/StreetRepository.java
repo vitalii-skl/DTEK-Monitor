@@ -12,19 +12,19 @@ import org.springframework.stereotype.Repository;
 public interface StreetRepository extends JpaRepository<Street, Long> {
 
     @Query("""
-            select s.name
+            select s
             from Street s
             where s.deactivatedAt is null
             order by s.name
             """)
-    Page<String> findActiveStreetNames(Pageable pageable);
+    Page<Street> findActiveStreetNames(Pageable pageable);
 
     @Query("""
-            select s.name
+            select s
             from Street s
             where s.deactivatedAt is null
                 and lower(s.name) like lower(concat('%', :query, '%') )
             order by s.name
             """)
-    Page<String> findActiveStreetNames(@Param("query") String query, Pageable pageable);
+    Page<Street> findActiveStreetNames(@Param("query") String query, Pageable pageable);
 }

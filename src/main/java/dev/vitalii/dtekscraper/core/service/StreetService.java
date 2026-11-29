@@ -15,7 +15,7 @@ public class StreetService {
     private final StreetRepository streetRepository;
 
 
-    public Page<String> streets(String query, Pageable pageable) {
+    public Page<Street> streets(String query, Pageable pageable) {
         if (query == null || query.isBlank()) {
             return streetRepository.findActiveStreetNames(pageable);
         }
