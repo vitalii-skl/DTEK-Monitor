@@ -16,6 +16,8 @@ public class DtekScraperService {
 
 
     public StreetsResponse getStreets() {
+        log.info("Executing DTEK getStreets...");
+
         final String response = playwrightRequestExecutor
                 .executeRequest(FormDataProducer.forGetStreets());
 
@@ -23,6 +25,13 @@ public class DtekScraperService {
     }
 
     public HomeNumResponse getHomeNum(HomeNumRequest request) {
+        log.info(
+                "Executing DTEK getHomeNum: street={}, houseNum={}, updateFact={} ...",
+                request.street(),
+                request.houseNum(),
+                request.updateFact()
+        );
+
         final String response = playwrightRequestExecutor
                 .executeRequest(FormDataProducer.forGetHomeNum(request.street(), request.houseNum(), request.updateFact()));
 
@@ -30,6 +39,11 @@ public class DtekScraperService {
     }
 
     public CheckDisconUpdateResponse checkDisconUpdate(CheckDisconUpdateRequest request) {
+        log.info(
+                "Executing DTEK checkDisconUpdate: update={} ...",
+                request.update()
+        );
+
         final String response = playwrightRequestExecutor
                 .executeRequest(FormDataProducer.forCheckDisconUpdate(request.update()));
 
