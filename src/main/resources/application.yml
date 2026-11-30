@@ -27,6 +27,12 @@ spring:
     table: schema_history
     default-schema: flyway
 
+security:
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: dtek-scraper
+    access-token-ttl: PT15M
+
 playwright:
   browser-url: https://www.dtek-kem.com.ua/ua/shutdowns
   request-url: https://www.dtek-kem.com.ua/ua/ajax
