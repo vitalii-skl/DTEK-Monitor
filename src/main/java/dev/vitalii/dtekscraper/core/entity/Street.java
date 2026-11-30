@@ -10,16 +10,7 @@ import java.time.Instant;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
-@Table(
-        name = "streets",
-        schema = "public",
-        uniqueConstraints = {
-                @UniqueConstraint(
-                        name = "uk_streets_name",
-                        columnNames = {"name"}
-                )
-        }
-)
+@Table(name = "streets", schema = "public")
 @Entity
 public class Street {
 
