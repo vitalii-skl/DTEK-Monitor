@@ -34,13 +34,12 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public User findActiveById(Long id) {
-        return userRepository.findByIdAndDeactivatedAtIsNull(id)
-                .orElseThrow(() -> new UserNotFoundException(id));
+        return getActiveUserOrThrow(id);
     }
 
     @Transactional
     public User updateName(Long id, String name) {
-        final User user = findActiveById(id);
+        final User user = getActiveUserOrThrow(id);
 
         user.setName(normalizeName(name));
 
@@ -49,7 +48,7 @@ public class UserService {
 
     @Transactional
     public void deactivateById(Long id) {
-        final User user = findActiveById(id);
+        final User user = getActiveUserOrThrow(id);
 
         user.setDeactivatedAt(Instant.now());
     }
@@ -64,4 +63,8 @@ public class UserService {
         return trimmed.isEmpty() ? null : trimmed;
     }
 
+    private User getActiveUserOrThrow(Long userId) {
+        return userRepository.findByIdAndDeactivatedAtIsNull(userId)
+                .orElseThrow(() -> new UserNotFoundException(userId));
+    }
 }
