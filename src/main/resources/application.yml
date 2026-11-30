@@ -26,6 +26,8 @@ spring:
     validate-migration-naming: true
     table: schema_history
     default-schema: flyway
+  config:
+    import: optional:file:.env[.properties]
 
 security:
   jwt:
