@@ -4,6 +4,8 @@ create table public.users
 (
     id             bigint       not null default nextval('public.users_id_seq'),
     email          varchar(100) not null,
+    password_hash  varchar(255) not null,
+    role           varchar(32)  not null default 'USER',
     name           varchar(100),
     created_at     timestamptz  not null default now(),
     deactivated_at timestamptz,

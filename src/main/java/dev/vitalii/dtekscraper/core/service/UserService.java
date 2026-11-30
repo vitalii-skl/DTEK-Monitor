@@ -19,14 +19,14 @@ public class UserService {
 
 
     @Transactional
-    public User create(String email, String name) {
+    public User create(String email, String passwordHash, String name) {
         final String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
 
         if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
             throw new DuplicateUserEmailException(normalizedEmail);
         }
 
-        final User user = new User(normalizedEmail, Instant.now());
+        final User user = new User(normalizedEmail, passwordHash, Instant.now());
         user.setName(normalizeName(name));
 
         return userRepository.save(user);

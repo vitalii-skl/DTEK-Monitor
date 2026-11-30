@@ -1,5 +1,6 @@
 package dev.vitalii.dtekscraper.core.entity;
 
+import dev.vitalii.dtekscraper.core.model.Role;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -24,6 +25,13 @@ public class User {
     @Column(name = "email", nullable = false, updatable = false, length = 100)
     private String email;
 
+    @Column(name = "password_hash", nullable = false)
+    private String passwordHash;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "role", nullable = false, length = 32)
+    private Role role;
+
     @Column(name = "name", length = 100)
     private String name;
 
@@ -34,8 +42,10 @@ public class User {
     private Instant deactivatedAt;
 
 
-    public User(@NonNull String email, @NonNull Instant createdAt) {
+    public User(@NonNull String email, @NonNull String passwordHash, @NonNull Instant createdAt) {
         this.email = email.trim().toLowerCase(Locale.ROOT);
+        this.passwordHash = passwordHash;
+        this.role = Role.USER;
         this.createdAt = createdAt;
     }
 }
