@@ -63,4 +63,13 @@ public class GlobalExceptionHandler {
                 .title(e.getResourceName() + " Not Found")
                 .build();
     }
+
+    @ExceptionHandler(DuplicateUserEmailException.class)
+    public ProblemDetail handleDuplicateUserEmailException(DuplicateUserEmailException e) {
+        return ProblemDetailBuilder.forStatus(HttpStatus.CONFLICT)
+                .detail(e.getMessage())
+                .title("Duplicate User Email")
+                .addProperty("email", e.getEmail())
+                .build();
+    }
 }

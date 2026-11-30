@@ -1,0 +1,67 @@
+package dev.vitalii.dtekscraper.core.service;
+
+import dev.vitalii.dtekscraper.core.entity.User;
+import dev.vitalii.dtekscraper.core.repository.UserRepository;
+import dev.vitalii.dtekscraper.web.exception.DuplicateUserEmailException;
+import dev.vitalii.dtekscraper.web.exception.UserNotFoundException;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.Locale;
+
+@RequiredArgsConstructor
+@Service
+public class UserService {
+
+    private final UserRepository userRepository;
+
+
+    @Transactional
+    public User create(String email, String name) {
+        final String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
+
+        if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
+            throw new DuplicateUserEmailException(normalizedEmail);
+        }
+
+        final User user = new User(normalizedEmail, Instant.now());
+        user.setName(normalizeName(name));
+
+        return userRepository.save(user);
+    }
+
+    @Transactional(readOnly = true)
+    public User findActiveById(Long id) {
+        return userRepository.findByIdAndDeactivatedAtIsNull(id)
+                .orElseThrow(() -> new UserNotFoundException(id));
+    }
+
+    @Transactional
+    public User updateName(Long id, String name) {
+        final User user = findActiveById(id);
+
+        user.setName(normalizeName(name));
+
+        return user;
+    }
+
+    @Transactional
+    public void deactivateById(Long id) {
+        final User user = findActiveById(id);
+
+        user.setDeactivatedAt(Instant.now());
+    }
+
+    private String normalizeName(String name) {
+        if (name == null) {
+            return null;
+        }
+
+        final String trimmed = name.trim();
+
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
+}
