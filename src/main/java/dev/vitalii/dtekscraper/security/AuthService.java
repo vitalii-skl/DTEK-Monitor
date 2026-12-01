@@ -40,10 +40,6 @@ public class AuthService {
         final String passwordHash = passwordEncoder.encode(request.password());
         final User user = new User(normalizedEmail, passwordHash, clock.instant());
 
-        if (request.name() != null && !request.name().isBlank()) {
-            user.setName(request.name().trim());
-        }
-
         final User saved = userRepository.save(user);
 
         return issueTokens(saved);
