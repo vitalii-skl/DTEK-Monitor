@@ -5,12 +5,20 @@ import dev.vitalii.dtekscraper.core.exception.NotFoundException;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.ErrorResponse;
+import org.springframework.web.ErrorResponseException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import tools.jackson.core.JacksonException;
 
 import java.util.LinkedHashMap;
@@ -90,6 +98,33 @@ public class GlobalExceptionHandler {
                 .title("Unauthorized")
                 .detail("Invalid email or password")
                 .build();
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException e) {
+        return ProblemDetailBuilder.forStatus(HttpStatus.BAD_REQUEST)
+                .title("Invalid Parameter")
+                .detail("Parameter '%s' has an invalid value".formatted(e.getName()))
+                .build();
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ProblemDetail handleHttpMessageNotReadableException(HttpMessageNotReadableException e) {
+        return ProblemDetailBuilder.forStatus(HttpStatus.BAD_REQUEST)
+                .title("Malformed Request Body")
+                .detail("Request body is missing or could not be parsed")
+                .build();
+    }
+
+    @ExceptionHandler({
+            ErrorResponseException.class,
+            NoResourceFoundException.class,
+            HttpRequestMethodNotSupportedException.class,
+            HttpMediaTypeNotSupportedException.class,
+            MissingServletRequestParameterException.class
+    })
+    public ProblemDetail handleErrorResponse(Exception e) {
+        return ((ErrorResponse) e).getBody();
     }
 
     @ExceptionHandler(Exception.class)
