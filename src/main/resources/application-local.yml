@@ -2,3 +2,6 @@ security:
   jwt:
     secret: local-dev-only-secret-key-at-least-32-chars-long
     access-token-ttl: P7D
+  refresh-token:
+    cookie:
+      secure: false
