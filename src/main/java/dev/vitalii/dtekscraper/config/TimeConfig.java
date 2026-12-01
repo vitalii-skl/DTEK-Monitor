@@ -1,4 +1,4 @@
-package dev.vitalii.dtekscraper.security;
+package dev.vitalii.dtekscraper.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

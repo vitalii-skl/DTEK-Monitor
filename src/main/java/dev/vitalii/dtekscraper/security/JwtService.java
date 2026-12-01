@@ -9,6 +9,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
 import java.time.Instant;
 
 @RequiredArgsConstructor
@@ -17,10 +18,11 @@ public class JwtService {
 
     private final JwtEncoder jwtEncoder;
     private final JwtProperties jwtProperties;
+    private final Clock clock;
 
 
     public String generateAccessToken(User user) {
-        final Instant issuedAt = Instant.now();
+        final Instant issuedAt = clock.instant();
         final Instant expiresAt = issuedAt.plus(jwtProperties.ttl());
 
         final JwtClaimsSet claims = JwtClaimsSet.builder()

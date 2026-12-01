@@ -8,6 +8,7 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -22,11 +23,12 @@ public class StreetReconciliationService {
 
     private final StreetRepository streetRepository;
     private final StreetMapper streetMapper;
+    private final Clock clock;
 
 
     @Transactional
     public void reconcile(Set<String> fetchedNames) {
-        final Instant now = Instant.now();
+        final Instant now = clock.instant();
 
         final List<Street> streets = streetRepository.findAll();
 

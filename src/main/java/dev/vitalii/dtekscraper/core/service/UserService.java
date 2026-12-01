@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
+import java.time.Clock;
 import java.util.Locale;
 
 @RequiredArgsConstructor
@@ -16,6 +16,7 @@ import java.util.Locale;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final Clock clock;
 
 
     @Transactional
@@ -26,7 +27,7 @@ public class UserService {
             throw new DuplicateUserEmailException(normalizedEmail);
         }
 
-        final User user = new User(normalizedEmail, passwordHash, Instant.now());
+        final User user = new User(normalizedEmail, passwordHash, clock.instant());
         user.setName(normalizeName(name));
 
         return userRepository.save(user);
@@ -50,7 +51,7 @@ public class UserService {
     public void deactivateById(Long id) {
         final User user = getActiveUserOrThrow(id);
 
-        user.setDeactivatedAt(Instant.now());
+        user.setDeactivatedAt(clock.instant());
     }
 
     private String normalizeName(String name) {
