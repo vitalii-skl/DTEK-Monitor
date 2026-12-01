@@ -21,7 +21,7 @@ public class JwtService {
 
     public String generateAccessToken(User user) {
         final Instant issuedAt = Instant.now();
-        final Instant expiresAt = issuedAt.plus(jwtProperties.accessTokenTtl());
+        final Instant expiresAt = issuedAt.plus(jwtProperties.ttl());
 
         final JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(jwtProperties.issuer())

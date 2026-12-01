@@ -65,7 +65,7 @@ public class AuthService {
     private AuthResponse issueToken(User user) {
         final String token = jwtService.generateAccessToken(user);
 
-        return new AuthResponse(token, jwtProperties.accessTokenTtl().toSeconds());
+        return new AuthResponse(token, jwtProperties.ttl().toSeconds());
     }
 
     private String normalizeEmail(String email) {
