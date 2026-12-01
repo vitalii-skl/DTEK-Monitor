@@ -5,6 +5,8 @@ import dev.vitalii.dtekscraper.core.exception.NotFoundException;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -72,6 +74,21 @@ public class GlobalExceptionHandler {
                 .detail(e.getMessage())
                 .title("Duplicate User Email")
                 .addProperty("email", e.getEmail())
+                .build();
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public void handleAccessDeniedException(AccessDeniedException e) {
+        throw e;
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ProblemDetail handleAuthenticationException(AuthenticationException e) {
+        log.warn("Authentication failed: {}", e.getMessage());
+
+        return ProblemDetailBuilder.forStatus(HttpStatus.UNAUTHORIZED)
+                .title("Unauthorized")
+                .detail("Invalid email or password")
                 .build();
     }
 
