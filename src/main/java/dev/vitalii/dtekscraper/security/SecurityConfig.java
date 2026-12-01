@@ -4,6 +4,7 @@ import dev.vitalii.dtekscraper.core.model.Role;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -38,23 +39,34 @@ public class SecurityConfig {
             ProblemDetailAuthenticationEntryPoint authenticationEntryPoint,
             ProblemDetailAccessDeniedHandler accessDeniedHandler) {
         return http
-                // Stateless Bearer-JWT API; no cookie-based auth
+                // Stateless Bearer-JWT API;
+                // refresh cookie is scoped to /api/v1/auth with SameSite=Lax on POST-only endpoints
                 .csrf(AbstractHttpConfigurer::disable)
+
                 .sessionManagement(
                         session -> session
                                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
+
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(authenticationEntryPoint)
                         .accessDeniedHandler(accessDeniedHandler)
                 )
+
                 .authorizeHttpRequests(
                         auth -> auth
-                                .requestMatchers("/api/v1/auth/**").permitAll()
+                                .requestMatchers(
+                                        HttpMethod.POST,
+                                        "/api/v1/auth/register",
+                                        "/api/v1/auth/login",
+                                        "/api/v1/auth/refresh",
+                                        "/api/v1/auth/logout"
+                                ).permitAll()
                                 .requestMatchers("/api/v1/outages/**").hasAnyRole(Role.ADMIN.name(), Role.USER.name())
                                 .requestMatchers("/api/dtek-integration/v1/**").hasRole(Role.ADMIN.name())
                                 .anyRequest().authenticated()
                 )
+
                 .oauth2ResourceServer(
                         oauth2 -> oauth2
                                 .authenticationEntryPoint(authenticationEntryPoint)
@@ -62,6 +74,7 @@ public class SecurityConfig {
                                 .jwt(jwt -> jwt
                                         .jwtAuthenticationConverter(jwtAuthenticationConverter))
                 )
+
                 .build();
     }
 

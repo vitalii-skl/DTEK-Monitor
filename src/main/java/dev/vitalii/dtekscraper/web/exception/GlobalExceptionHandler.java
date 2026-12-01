@@ -2,9 +2,11 @@ package dev.vitalii.dtekscraper.web.exception;
 
 import dev.vitalii.dtekscraper.core.exception.InvalidGroupNameException;
 import dev.vitalii.dtekscraper.core.exception.NotFoundException;
+import dev.vitalii.dtekscraper.security.InvalidRefreshTokenException;
+import dev.vitalii.dtekscraper.security.RefreshTokenCookieFactory;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
+import org.springframework.http.*;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
@@ -26,8 +28,28 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Log4j2
+@RequiredArgsConstructor
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private final RefreshTokenCookieFactory refreshTokenCookieFactory;
+
+
+    @ExceptionHandler(InvalidRefreshTokenException.class)
+    public ResponseEntity<ProblemDetail> handleInvalidRefreshTokenException(InvalidRefreshTokenException e) {
+        log.warn("Invalid refresh token: {}", e.getMessage());
+
+        final ProblemDetail problem = ProblemDetailBuilder.forStatus(HttpStatus.UNAUTHORIZED)
+                .title("Invalid Refresh Token")
+                .detail("Refresh token is missing, invalid, or expired")
+                .build();
+
+        final ResponseCookie clearedCookie = refreshTokenCookieFactory.clear();
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .header(HttpHeaders.SET_COOKIE, clearedCookie.toString())
+                .body(problem);
+    }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
