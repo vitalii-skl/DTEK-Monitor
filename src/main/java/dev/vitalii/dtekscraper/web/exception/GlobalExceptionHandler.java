@@ -2,6 +2,7 @@ package dev.vitalii.dtekscraper.web.exception;
 
 import dev.vitalii.dtekscraper.core.exception.InvalidGroupNameException;
 import dev.vitalii.dtekscraper.core.exception.NotFoundException;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.validation.FieldError;
@@ -14,6 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+@Log4j2
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -70,6 +72,16 @@ public class GlobalExceptionHandler {
                 .detail(e.getMessage())
                 .title("Duplicate User Email")
                 .addProperty("email", e.getEmail())
+                .build();
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail handleUnexpectedException(Exception e) {
+        log.error("Unhandled exception", e);
+
+        return ProblemDetailBuilder.forStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+                .title("Internal Server Error")
+                .detail("An unexpected error occurred")
                 .build();
     }
 }
