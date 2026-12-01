@@ -2,8 +2,8 @@ package dev.vitalii.dtekscraper.core.service;
 
 import dev.vitalii.dtekscraper.core.entity.User;
 import dev.vitalii.dtekscraper.core.repository.UserRepository;
-import dev.vitalii.dtekscraper.web.exception.DuplicateUserEmailException;
-import dev.vitalii.dtekscraper.web.exception.UserNotFoundException;
+import dev.vitalii.dtekscraper.core.exception.DuplicateUserEmailException;
+import dev.vitalii.dtekscraper.core.exception.UserNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

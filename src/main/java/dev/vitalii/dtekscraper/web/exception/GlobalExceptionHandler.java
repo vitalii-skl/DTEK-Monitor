@@ -1,5 +1,6 @@
 package dev.vitalii.dtekscraper.web.exception;
 
+import dev.vitalii.dtekscraper.core.exception.DuplicateUserEmailException;
 import dev.vitalii.dtekscraper.core.exception.InvalidGroupNameException;
 import dev.vitalii.dtekscraper.core.exception.NotFoundException;
 import dev.vitalii.dtekscraper.security.InvalidRefreshTokenException;

@@ -1,6 +1,4 @@
-package dev.vitalii.dtekscraper.web.exception;
-
-import dev.vitalii.dtekscraper.core.exception.NotFoundException;
+package dev.vitalii.dtekscraper.core.exception;
 
 public class UserNotFoundException extends NotFoundException {
 

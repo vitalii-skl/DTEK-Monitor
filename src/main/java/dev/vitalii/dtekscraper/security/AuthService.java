@@ -4,7 +4,7 @@ import dev.vitalii.dtekscraper.core.entity.User;
 import dev.vitalii.dtekscraper.core.repository.UserRepository;
 import dev.vitalii.dtekscraper.web.dto.request.LoginRequest;
 import dev.vitalii.dtekscraper.web.dto.request.RegisterRequest;
-import dev.vitalii.dtekscraper.web.exception.DuplicateUserEmailException;
+import dev.vitalii.dtekscraper.core.exception.DuplicateUserEmailException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;

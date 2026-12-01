@@ -1,4 +1,4 @@
-package dev.vitalii.dtekscraper.web.exception;
+package dev.vitalii.dtekscraper.core.exception;
 
 import lombok.Getter;
 
