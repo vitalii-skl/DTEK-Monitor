@@ -14,7 +14,7 @@ public class StreetSynchronizer {
     private final StreetSyncService streetSyncService;
 
 
-    @Scheduled(cron = "0 0 * * * *")
+    @Scheduled(cron = "${dtek.scheduling.streets-cron}")
     public void sync() {
         log.info("Running scheduled job to re-synchronize streets...");
 

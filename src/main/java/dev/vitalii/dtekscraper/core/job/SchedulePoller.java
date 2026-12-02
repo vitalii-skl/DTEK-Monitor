@@ -12,7 +12,7 @@ public class SchedulePoller {
     private final ScheduleSyncService scheduleSyncService;
 
 
-    @Scheduled(cron = "0 */5 * * * *")
+    @Scheduled(cron = "${dtek.scheduling.schedule-cron}")
     public void poll() {
         scheduleSyncService.sync();
     }
