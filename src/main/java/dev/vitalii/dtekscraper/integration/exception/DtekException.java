@@ -7,11 +7,18 @@ import org.springframework.http.HttpStatus;
 public class DtekException extends RuntimeException {
 
     private final HttpStatus httpStatus;
-    private final String message;
 
 
     public DtekException(int statusCode, String message) {
-        this.httpStatus = HttpStatus.resolve(statusCode);
-        this.message = message;
+        super(message);
+
+        final HttpStatus resolved = HttpStatus.resolve(statusCode);
+
+        this.httpStatus = resolved != null ? resolved : HttpStatus.BAD_GATEWAY;
+    }
+
+    public DtekException(String message, Throwable cause) {
+        super(message, cause);
+        this.httpStatus = HttpStatus.SERVICE_UNAVAILABLE;
     }
 }

@@ -1,6 +1,7 @@
 package dev.vitalii.dtekscraper.integration;
 
 import com.microsoft.playwright.APIResponse;
+import com.microsoft.playwright.PlaywrightException;
 import com.microsoft.playwright.options.FormData;
 import com.microsoft.playwright.options.RequestOptions;
 import dev.vitalii.dtekscraper.integration.exception.DtekException;
@@ -46,15 +47,19 @@ class PlaywrightRequestExecutor {
 
     // Extracted the actual HTTP call to keep the retry logic clean
     APIResponse request(ImpervaSessionManager.ImpervaSession session, FormData formData) {
-        return session.post(
-                properties.requestUrl(),
-                RequestOptions.create()
-                        .setHeader("Accept", properties.headers().accept())
-                        .setHeader("Content-Type", properties.headers().contentType())
-                        .setHeader("Referer", properties.browserUrl())
-                        .setHeader("X-Requested-With", "XMLHttpRequest")
-                        .setHeader("X-CSRF-Token", session.csrfToken())
-                        .setForm(formData)
-        );
+        try {
+            return session.post(
+                    properties.requestUrl(),
+                    RequestOptions.create()
+                            .setHeader("Accept", properties.headers().accept())
+                            .setHeader("Content-Type", properties.headers().contentType())
+                            .setHeader("Referer", properties.browserUrl())
+                            .setHeader("X-Requested-With", "XMLHttpRequest")
+                            .setHeader("X-CSRF-Token", session.csrfToken())
+                            .setForm(formData)
+            );
+        } catch (PlaywrightException e) {
+            throw new DtekException("Failed to execute DTEK request", e);
+        }
     }
 }

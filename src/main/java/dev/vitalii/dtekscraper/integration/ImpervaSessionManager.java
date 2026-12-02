@@ -79,7 +79,6 @@ class ImpervaSessionManager {
             closeQuietly(freshContext);
             throw e;
         }
-
     }
 
     private String acquireCsrfToken(BrowserContext context, BrowserProperties props) {
@@ -100,6 +99,8 @@ class ImpervaSessionManager {
             log.info("CSRF Token acquired.");
 
             return token;
+        } catch (PlaywrightException e) {
+            throw new DtekException("Failed to acquire Imperva CSRF token", e);
         }
     }
 }
