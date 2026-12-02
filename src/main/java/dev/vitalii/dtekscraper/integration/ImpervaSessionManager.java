@@ -74,7 +74,11 @@ class ImpervaSessionManager {
     private String acquireCsrfToken(BrowserContext context, BrowserProperties props) {
         try (final Page page = context.newPage()) {
 
-            page.navigate(props.browserUrl());
+            final Response navResponse = page.navigate(props.browserUrl());
+
+            if (navResponse != null && navResponse.status() >= 500) {
+                throw new DtekException(navResponse.status(), "DTEK unavailable during Imperva session initialization");
+            }
 
             final Locator csrfLocator = page.locator(props.page().locator().value());
 
