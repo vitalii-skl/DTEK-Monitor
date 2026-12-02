@@ -53,7 +53,11 @@ class PlaywrightWorker {
     void shutdownWithCleanup(Runnable cleanupTask) {
         try {
             executor.submit(cleanupTask).get(10, TimeUnit.SECONDS);
-        } catch (Exception e) {
+        } catch (InterruptedException _) {
+            Thread.currentThread().interrupt();
+            log.warn("Interrupted while shutting down Playwright resources");
+        }
+        catch (Exception e) {
             log.warn("Error while shutting down Playwright resources: {}", e.getMessage());
         } finally {
             executor.shutdownNow();
