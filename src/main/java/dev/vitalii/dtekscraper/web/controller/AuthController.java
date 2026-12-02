@@ -6,19 +6,13 @@ import dev.vitalii.dtekscraper.security.RefreshTokenCookieFactory;
 import dev.vitalii.dtekscraper.web.dto.request.LoginRequest;
 import dev.vitalii.dtekscraper.web.dto.request.RegisterRequest;
 import dev.vitalii.dtekscraper.web.dto.response.AuthResponse;
-import jakarta.servlet.http.Cookie;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.util.WebUtils;
+import org.springframework.web.bind.annotation.*;
 
 @RequiredArgsConstructor
 @RestController
@@ -44,18 +38,19 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
-    public ResponseEntity<AuthResponse> refresh(HttpServletRequest request) {
-        final String rawRefreshToken = extractRefreshToken(request);
-        final AuthTokens tokens = authService.refresh(rawRefreshToken);
+    public ResponseEntity<AuthResponse> refresh(
+            @CookieValue(name = "${security.refresh-token.cookie.name:refresh_token}", required = false) final String refreshToken
+    ) {
+        final AuthTokens tokens = authService.refresh(refreshToken);
 
         return withRefreshCookie(HttpStatus.OK, tokens);
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(HttpServletRequest request) {
-        final String rawRefreshToken = extractRefreshToken(request);
-
-        authService.logout(rawRefreshToken);
+    public ResponseEntity<Void> logout(
+            @CookieValue(name = "${security.refresh-token.cookie.name:refresh_token}", required = false) final String refreshToken
+    ) {
+        authService.logout(refreshToken);
 
         final ResponseCookie clearedCookie = refreshTokenCookieFactory.clear();
 
@@ -70,13 +65,5 @@ public class AuthController {
         return ResponseEntity.status(status)
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .body(tokens.toResponse());
-    }
-
-    private String extractRefreshToken(HttpServletRequest request) {
-        final Cookie cookie = WebUtils.getCookie(request, refreshTokenCookieFactory.cookieName());
-
-        return cookie != null
-                ? cookie.getValue()
-                : null;
     }
 }
