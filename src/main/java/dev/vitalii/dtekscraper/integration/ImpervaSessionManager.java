@@ -1,74 +1,78 @@
 package dev.vitalii.dtekscraper.integration;
 
-import com.microsoft.playwright.BrowserContext;
-import com.microsoft.playwright.Locator;
-import com.microsoft.playwright.Page;
-import com.microsoft.playwright.PlaywrightException;
+import com.microsoft.playwright.*;
 import com.microsoft.playwright.options.WaitForSelectorState;
-import jakarta.annotation.PostConstruct;
-import lombok.Getter;
+import dev.vitalii.dtekscraper.integration.exception.DtekException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.context.annotation.DependsOn;
 import org.springframework.stereotype.Component;
 
 @Log4j2
 @RequiredArgsConstructor
-@DependsOn("browser")
 @Component
 class ImpervaSessionManager {
 
     private final BrowserProperties properties;
     private final ObjectProvider<BrowserContext> contextProvider;
 
-    @Getter
-    private BrowserContext activeContext;
-
-    @Getter
-    private String csrfToken;
-
-
-    @PostConstruct
-    void init() {
-        establishSession();
+    record ImpervaSession(BrowserContext context, String csrfToken) {
     }
 
+    private ImpervaSession currentSession;
+
+
     private void cleanup() {
-        if (activeContext != null) {
-            try {
-                activeContext.close();
-            } catch (PlaywrightException e) {
-                if (e.getMessage() != null && e.getMessage().contains("Target page, context or browser has been closed")) {
-                    log.debug("Content was already closed.");
-                } else {
-                    log.warn("Non-critical error while closing Imperva context: {}", e.getMessage());
-                }
-            }
+        if (currentSession != null) {
+            closeQuietly(currentSession.context());
+            currentSession = null;
         }
     }
 
-    synchronized void refreshSession() {
+    synchronized ImpervaSession refreshSession() {
         log.info("Refreshing Imperva session...");
 
         cleanup();  // CRITICAL FOR UPTIME: Close the old browser context (if open) to prevent severe memory leaks
         initSession();
+
+        return currentSession;
     }
 
-    private void establishSession() {
-        log.info("Establishing Imperva session...");
+    private void closeQuietly(BrowserContext context) {
+        try {
+            context.close();
+        } catch (PlaywrightException e) {
+            if (e.getMessage() != null && e.getMessage().contains("Target page, context or browser has been closed")) {
+                log.debug("Context was already closed.");
+            } else {
+                log.warn("Non-critical error while closing Imperva context: {}", e.getMessage());
+            }
+        }
+    }
 
-        initSession();
+    synchronized ImpervaSession getCurrentSession() {
+        if (currentSession == null) {
+            log.info("Establishing Imperva session...");
+
+            initSession();
+        }
+        return currentSession;
     }
 
     private void initSession() {
         final BrowserContext freshContext = contextProvider.getObject();
-        final String freshToken = acquireCsrfToken(freshContext, properties);
 
-        activeContext = freshContext;
-        csrfToken = freshToken;
+        try {
+            final String freshToken = acquireCsrfToken(freshContext, properties);
 
-        log.info("Imperva session active.");
+            currentSession = new ImpervaSession(freshContext, freshToken);
+
+            log.info("Imperva session active.");
+        } catch (RuntimeException e) {
+            closeQuietly(freshContext);
+            throw e;
+        }
+
     }
 
     private String acquireCsrfToken(BrowserContext context, BrowserProperties props) {

@@ -18,15 +18,18 @@ class PlaywrightRequestExecutor {
 
 
     String executeRequest(FormData formData) {
-        APIResponse response = request(formData);
+        final ImpervaSessionManager.ImpervaSession session = sessionManager.getCurrentSession();
+
+        APIResponse response = request(session, formData);
 
         // If the session expired (403 Forbidden), refresh it and retry exactly once
         if (response.status() == 403) {
             log.info("Session expired (403). Forcing refresh...");
-            sessionManager.refreshSession();
+
+            final ImpervaSessionManager.ImpervaSession refreshedSession = sessionManager.refreshSession();
 
             // Retry
-            response = request(formData);
+            response = request(refreshedSession, formData);
         }
 
         if (!response.ok()) {
@@ -42,8 +45,8 @@ class PlaywrightRequestExecutor {
     }
 
     // Extracted the actual HTTP call to keep the retry logic clean
-    APIResponse request(FormData formData) {
-        return sessionManager.getActiveContext().request()
+    APIResponse request(ImpervaSessionManager.ImpervaSession session, FormData formData) {
+        return session.context().request()
                 .post(
                         properties.requestUrl(),
                         RequestOptions.create()
@@ -51,7 +54,7 @@ class PlaywrightRequestExecutor {
                                 .setHeader("Content-Type", properties.headers().contentType())
                                 .setHeader("Referer", properties.browserUrl())
                                 .setHeader("X-Requested-With", "XMLHttpRequest")
-                                .setHeader("X-CSRF-Token", sessionManager.getCsrfToken())
+                                .setHeader("X-CSRF-Token", session.csrfToken())
                                 .setForm(formData)
                 );
     }
