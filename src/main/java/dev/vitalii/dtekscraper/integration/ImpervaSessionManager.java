@@ -1,6 +1,7 @@
 package dev.vitalii.dtekscraper.integration;
 
 import com.microsoft.playwright.*;
+import com.microsoft.playwright.options.RequestOptions;
 import com.microsoft.playwright.options.WaitForSelectorState;
 import dev.vitalii.dtekscraper.integration.exception.DtekException;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +17,13 @@ class ImpervaSessionManager {
     private final BrowserProperties properties;
     private final ObjectProvider<BrowserContext> contextProvider;
 
-    record ImpervaSession(BrowserContext context, String csrfToken) {
+    record ImpervaSession(
+            BrowserContext context,
+            String csrfToken
+    ) {
+        APIResponse post(String url, RequestOptions options) {
+            return context.request().post(url, options);
+        }
     }
 
     private ImpervaSession currentSession;

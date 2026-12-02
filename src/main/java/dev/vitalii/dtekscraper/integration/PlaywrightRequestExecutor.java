@@ -46,16 +46,15 @@ class PlaywrightRequestExecutor {
 
     // Extracted the actual HTTP call to keep the retry logic clean
     APIResponse request(ImpervaSessionManager.ImpervaSession session, FormData formData) {
-        return session.context().request()
-                .post(
-                        properties.requestUrl(),
-                        RequestOptions.create()
-                                .setHeader("Accept", properties.headers().accept())
-                                .setHeader("Content-Type", properties.headers().contentType())
-                                .setHeader("Referer", properties.browserUrl())
-                                .setHeader("X-Requested-With", "XMLHttpRequest")
-                                .setHeader("X-CSRF-Token", session.csrfToken())
-                                .setForm(formData)
-                );
+        return session.post(
+                properties.requestUrl(),
+                RequestOptions.create()
+                        .setHeader("Accept", properties.headers().accept())
+                        .setHeader("Content-Type", properties.headers().contentType())
+                        .setHeader("Referer", properties.browserUrl())
+                        .setHeader("X-Requested-With", "XMLHttpRequest")
+                        .setHeader("X-CSRF-Token", session.csrfToken())
+                        .setForm(formData)
+        );
     }
 }
