@@ -76,12 +76,12 @@ class ImpervaSessionManager {
         final BrowserContext freshContext;
 
         try {
-            freshContext = ensureBrowser()
-                    .newContext(
-                            new Browser
-                                    .NewContextOptions()
-                                    .setUserAgent(properties.userAgent())
-                    );
+            ensureBrowser();
+            freshContext = browser.newContext(
+                    new Browser
+                            .NewContextOptions()
+                            .setUserAgent(properties.userAgent())
+            );
         } catch (PlaywrightException e) {
             throw new DtekException("Failed to initialize Playwright browser context", e);
         }
@@ -98,7 +98,7 @@ class ImpervaSessionManager {
         }
     }
 
-    private Browser ensureBrowser() {
+    private void ensureBrowser() {
         if (playwright == null) {
             playwright = Playwright.create();
         }
@@ -106,8 +106,6 @@ class ImpervaSessionManager {
         if (browser == null || !browser.isConnected()) {
             browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(true));
         }
-
-        return browser;
     }
 
     private String acquireCsrfToken(BrowserContext context, BrowserProperties props) {
