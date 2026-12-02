@@ -14,11 +14,18 @@ import org.springframework.stereotype.Service;
 @Service
 class PlaywrightRequestExecutor {
 
+    private static final long REQUEST_TIMEOUT_SECONDS = 45;
+
     private final BrowserProperties properties;
     private final ImpervaSessionManager sessionManager;
+    private final PlaywrightWorker playwrightWorker;
 
 
     String executeRequest(FormData formData) {
+        return playwrightWorker.execute(() -> executeWithRetry(formData), REQUEST_TIMEOUT_SECONDS);
+    }
+
+    String executeWithRetry(FormData formData) {
         final ImpervaSessionManager.ImpervaSession session = sessionManager.getCurrentSession();
 
         APIResponse response = request(session, formData);
