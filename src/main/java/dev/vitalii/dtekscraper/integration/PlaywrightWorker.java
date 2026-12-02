@@ -56,8 +56,7 @@ class PlaywrightWorker {
         } catch (InterruptedException _) {
             Thread.currentThread().interrupt();
             log.warn("Interrupted while shutting down Playwright resources");
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             log.warn("Error while shutting down Playwright resources: {}", e.getMessage());
         } finally {
             executor.shutdownNow();
