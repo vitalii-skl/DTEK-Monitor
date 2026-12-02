@@ -3,6 +3,7 @@ package dev.vitalii.dtekscraper.web.exception;
 import dev.vitalii.dtekscraper.core.exception.DuplicateUserEmailException;
 import dev.vitalii.dtekscraper.core.exception.InvalidGroupNameException;
 import dev.vitalii.dtekscraper.core.exception.NotFoundException;
+import dev.vitalii.dtekscraper.integration.exception.DtekException;
 import dev.vitalii.dtekscraper.security.InvalidRefreshTokenException;
 import dev.vitalii.dtekscraper.security.RefreshTokenCookieFactory;
 import lombok.RequiredArgsConstructor;
@@ -148,6 +149,21 @@ public class GlobalExceptionHandler {
     })
     public ProblemDetail handleErrorResponse(Exception e) {
         return ((ErrorResponse) e).getBody();
+    }
+
+    @ExceptionHandler(DtekException.class)
+    public ProblemDetail handleDtekException(DtekException e) {
+        log.warn("DTEK upstream failure (status={}): {}", e.getHttpStatus(), e.getMessage());
+        log.debug("DTEK upstream failure details", e);
+
+        final HttpStatus responseStatus = e.getHttpStatus() == HttpStatus.SERVICE_UNAVAILABLE
+                ? HttpStatus.SERVICE_UNAVAILABLE
+                : HttpStatus.BAD_GATEWAY;
+
+        return ProblemDetailBuilder.forStatus(responseStatus)
+                .title("Upstream Service Unavailable")
+                .detail("DTEK upstream service is currently unavailable. Please try again later.")
+                .build();
     }
 
     @ExceptionHandler(Exception.class)
