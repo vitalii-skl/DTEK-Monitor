@@ -1,0 +1,22 @@
+spring:
+  jpa:
+    properties:
+      hibernate:
+        show_sql: false
+
+security:
+  jwt:
+    secret: test-only-secret-key-at-least-32-chars-long
+
+dtek:
+  scheduling:
+    schedule:
+      enabled: false
+    streets:
+      enabled: false
+  sync:
+    streets:
+      enabled: false
+  cache:
+    warmup:
+      enabled: false

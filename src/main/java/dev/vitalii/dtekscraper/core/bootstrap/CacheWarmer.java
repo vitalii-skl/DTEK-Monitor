@@ -7,6 +7,7 @@ import dev.vitalii.dtekscraper.core.service.ScheduleSyncService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.annotation.Order;
@@ -17,6 +18,11 @@ import java.time.Clock;
 
 @Log4j2
 @RequiredArgsConstructor
+@ConditionalOnProperty(
+        name = "dtek.cache.warmup.enabled",
+        havingValue = "true",
+        matchIfMissing = true
+)
 @Component
 public class CacheWarmer {
 

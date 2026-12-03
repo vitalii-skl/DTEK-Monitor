@@ -56,5 +56,15 @@ playwright:
 
 dtek:
   scheduling:
-    schedule-cron: 0 */5 * * * *
-    streets-cron: 0 3 * * * *
+    schedule:
+      cron: 0 */5 * * * *
+      enabled: true
+    streets:
+      cron: 0 3 * * * *
+      enabled: true
+  sync:
+    streets:
+      enabled: true
+  cache:
+    warmup:
+      enabled: true
