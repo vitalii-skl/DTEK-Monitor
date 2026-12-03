@@ -8,10 +8,12 @@ import dev.vitalii.dtekscraper.security.InvalidRefreshTokenException;
 import dev.vitalii.dtekscraper.security.RefreshTokenCookieFactory;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.*;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.ErrorResponseException;
@@ -25,7 +27,9 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import tools.jackson.core.JacksonException;
 
+import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -55,14 +59,13 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
-        final Map<String, String> errors = e.getBindingResult()
+        final BindingResult bindingResult = e.getBindingResult();
+        final Map<String, String> errors = bindingResult
                 .getFieldErrors()
                 .stream()
                 .collect(Collectors.toMap(
                         FieldError::getField,
-                        fieldError -> fieldError.getDefaultMessage() != null
-                                ? fieldError.getDefaultMessage()
-                                : "Invalid value",
+                        fieldError -> resolveFieldErrorMessage(fieldError, bindingResult),
                         (existing, _) -> existing, // keeps first message if multiple errors on same field
                         LinkedHashMap::new
                 ));
@@ -72,6 +75,44 @@ public class GlobalExceptionHandler {
                 .title("Validation Failed")
                 .addProperty("invalidParams", errors)
                 .build();
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException e) {
+        final Map<String, String> errors = Map.of(
+                e.getName(),
+                formatTypeMismatchMessage(e.getRequiredType())
+        );
+
+        return ProblemDetailBuilder.forStatus(HttpStatus.BAD_REQUEST)
+                .title("Validation Failed")
+                .detail("The request contains invalid parameters")
+                .addProperty("invalidParams", errors)
+                .build();
+    }
+
+    private String resolveFieldErrorMessage(FieldError fieldError, BindingResult bindingResult) {
+        if (fieldError.isBindingFailure()) {
+            return formatTypeMismatchMessage(resolveTargetType(fieldError, bindingResult));
+        }
+        return fieldError.getDefaultMessage() != null ? fieldError.getDefaultMessage() : "Invalid value";
+    }
+
+    private Class<?> resolveTargetType(FieldError fieldError, BindingResult bindingResult) {
+        if (fieldError.contains(TypeMismatchException.class)) {
+            return fieldError.unwrap(TypeMismatchException.class).getRequiredType();
+        }
+        return bindingResult.getFieldType(fieldError.getField());
+    }
+
+    private String formatTypeMismatchMessage(Class<?> targetType) {
+        if (targetType != null && targetType.isEnum()) {
+            final String allowed = Arrays.stream(targetType.getEnumConstants())
+                    .map(c -> ((Enum<?>) c).name().toLowerCase(Locale.ROOT))
+                    .collect(Collectors.joining(", "));
+            return "Invalid value. Allowed values: " + allowed;
+        }
+        return "Invalid value";
     }
 
     @ExceptionHandler(JacksonException.class)
@@ -121,14 +162,6 @@ public class GlobalExceptionHandler {
         return ProblemDetailBuilder.forStatus(HttpStatus.UNAUTHORIZED)
                 .title("Unauthorized")
                 .detail("Invalid email or password")
-                .build();
-    }
-
-    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ProblemDetail handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException e) {
-        return ProblemDetailBuilder.forStatus(HttpStatus.BAD_REQUEST)
-                .title("Invalid Parameter")
-                .detail("Parameter '%s' has an invalid value".formatted(e.getName()))
                 .build();
     }
 
