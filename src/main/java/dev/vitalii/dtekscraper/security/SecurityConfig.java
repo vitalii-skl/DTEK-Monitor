@@ -4,17 +4,21 @@ import dev.vitalii.dtekscraper.core.model.Role;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.convert.converter.Converter;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -22,6 +26,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
+import java.util.Collection;
 
 @RequiredArgsConstructor
 @Configuration
@@ -33,7 +38,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            JwtAuthenticationConverter jwtAuthenticationConverter,
+            Converter<Jwt, AbstractAuthenticationToken> jwtAuthenticationConverter,
             ProblemDetailAuthenticationEntryPoint authenticationEntryPoint,
             ProblemDetailAccessDeniedHandler accessDeniedHandler) {
         return http
@@ -99,17 +104,36 @@ public class SecurityConfig {
     }
 
     @Bean
-    public JwtAuthenticationConverter jwtAuthenticationConverter() {
+    public Converter<Jwt, AbstractAuthenticationToken> jwtAuthenticationConverter() {
         final JwtGrantedAuthoritiesConverter authoritiesConverter = new JwtGrantedAuthoritiesConverter();
 
         authoritiesConverter.setAuthoritiesClaimName("role");
         authoritiesConverter.setAuthorityPrefix("ROLE_");
 
-        final JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+        return jwt -> {
+            final Collection<GrantedAuthority> authorities = authoritiesConverter.convert(jwt);
 
-        converter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
+            final String subject = jwt.getSubject();
+            final String email = jwt.getClaimAsString("email");
 
-        return converter;
+            if (subject == null || email == null) {
+                throw new InvalidBearerTokenException("Missing required JWT claims");
+            }
+
+            final long userId;
+
+            try {
+                userId = Long.parseLong(subject);
+            } catch (NumberFormatException e) {
+                throw new InvalidBearerTokenException("Invalid JWT subject claim", e);
+            }
+
+            return UsernamePasswordAuthenticationToken.authenticated(
+                    new Actor(userId, email),
+                    jwt,
+                    authorities
+            );
+        };
     }
 
     @Bean
