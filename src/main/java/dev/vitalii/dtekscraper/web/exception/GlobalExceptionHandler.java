@@ -6,6 +6,7 @@ import dev.vitalii.dtekscraper.core.exception.NotFoundException;
 import dev.vitalii.dtekscraper.integration.exception.DtekException;
 import dev.vitalii.dtekscraper.security.InvalidRefreshTokenException;
 import dev.vitalii.dtekscraper.security.RefreshTokenCookieFactory;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.TypeMismatchException;
@@ -26,11 +27,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import tools.jackson.core.JacksonException;
+import tools.jackson.databind.exc.InvalidFormatException;
+import tools.jackson.databind.exc.MismatchedInputException;
 
-import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Log4j2
@@ -167,10 +167,69 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ProblemDetail handleHttpMessageNotReadableException(HttpMessageNotReadableException e) {
+        final String detail = resolveDetail(e.getCause());
         return ProblemDetailBuilder.forStatus(HttpStatus.BAD_REQUEST)
                 .title("Malformed Request Body")
-                .detail("Request body is missing or could not be parsed")
+                .detail(detail)
                 .build();
+    }
+
+    private String resolveDetail(Throwable cause) {
+        if (cause instanceof InvalidFormatException invalidFormat) {
+            final String field = extractFieldPath(invalidFormat.getPath());
+            final String expectedType = formatTargetType(invalidFormat.getTargetType());
+
+            if (!field.isEmpty()) {
+                return "Invalid value for field '%s': expected %s".formatted(field, expectedType);
+            }
+            return "Invalid value: expected %s".formatted(expectedType);
+        }
+
+        if (cause instanceof MismatchedInputException mismatched) {
+            final String field = extractFieldPath(mismatched.getPath());
+
+            if (!field.isEmpty()) {
+                return "Invalid or missing value for field '%s'".formatted(field);
+            }
+        }
+        return "Request body is missing or could not be parsed";
+    }
+
+    private String extractFieldPath(List<JacksonException.Reference> path) {
+        if (path == null || path.isEmpty()) {
+            return "";
+        }
+
+        final StringBuilder sb = new StringBuilder();
+
+        for (JacksonException.Reference reference : path) {
+            if (reference.getPropertyName() != null) {
+                if (!sb.isEmpty()) {
+                    sb.append('.');
+                }
+                sb.append(reference.getPropertyName());
+            } else if (reference.getIndex() >= 0) {
+                sb.append('[').append(reference.getIndex()).append(']');
+            }
+        }
+
+        return sb.toString();
+    }
+
+    private String formatTargetType(Class<?> targetType) {
+        if (targetType == null) {
+            return "a valid value";
+        }
+        if (targetType.isEnum()) {
+            return "one of " + Arrays.toString(targetType.getEnumConstants());
+        }
+        if (Number.class.isAssignableFrom(targetType) || targetType == long.class || targetType == int.class) {
+            return "a number";
+        }
+        if (targetType == Boolean.class || targetType == boolean.class) {
+            return "a boolean";
+        }
+        return targetType.getSimpleName();
     }
 
     @ExceptionHandler({
