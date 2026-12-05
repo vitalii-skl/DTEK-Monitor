@@ -1,8 +1,6 @@
 package dev.vitalii.dtekscraper.web.exception;
 
-import dev.vitalii.dtekscraper.core.exception.DuplicateUserEmailException;
-import dev.vitalii.dtekscraper.core.exception.InvalidGroupNameException;
-import dev.vitalii.dtekscraper.core.exception.NotFoundException;
+import dev.vitalii.dtekscraper.core.exception.*;
 import dev.vitalii.dtekscraper.integration.exception.DtekException;
 import dev.vitalii.dtekscraper.security.InvalidRefreshTokenException;
 import dev.vitalii.dtekscraper.security.RefreshTokenCookieFactory;
@@ -33,6 +31,24 @@ public class GlobalExceptionHandler {
 
     private final RefreshTokenCookieFactory refreshTokenCookieFactory;
 
+
+    @ExceptionHandler(DtekIntegrationException.class)
+    public ProblemDetail handleIntegrationException(DtekIntegrationException e) {
+        return ProblemDetailBuilder.forStatus(e.getStatus())
+                .title("DTEK Integration service failed")
+                .detail(e.getMessage())
+                .build();
+    }
+
+    @ExceptionHandler(DuplicateUserAddressException.class)
+    public ProblemDetail handleDuplicateUserAddressException(DuplicateUserAddressException e) {
+        return ProblemDetailBuilder.forStatus(HttpStatus.CONFLICT)
+                .title("Duplicate UserAddress")
+                .detail(e.getMessage())
+                .addProperty("streetId", e.getStreetId())
+                .addProperty("building", e.getBuilding())
+                .build();
+    }
 
     @ExceptionHandler(InvalidRefreshTokenException.class)
     public ResponseEntity<ProblemDetail> handleInvalidRefreshTokenException(InvalidRefreshTokenException e) {

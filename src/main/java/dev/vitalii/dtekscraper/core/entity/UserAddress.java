@@ -74,14 +74,12 @@ public class UserAddress {
             Street street,
             String building,
             Collection<String> groups,
-            String label,
             boolean main,
             Instant now) {
         this.user = user;
         this.street = street;
         this.building = building;
         this.groups = normalizeGroups(groups);
-        this.label = label;
         this.main = main;
         this.enabled = true;
         this.groupsSyncedAt = now;

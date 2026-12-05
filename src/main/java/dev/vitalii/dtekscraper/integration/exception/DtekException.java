@@ -21,4 +21,9 @@ public class DtekException extends RuntimeException {
         super(message, cause);
         this.httpStatus = HttpStatus.SERVICE_UNAVAILABLE;
     }
+
+    public DtekException(HttpStatus status, String message) {
+        super(message);
+        this.httpStatus = status;
+    }
 }
