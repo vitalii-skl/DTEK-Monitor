@@ -4,6 +4,11 @@ import java.util.List;
 
 public record StreetBuildings(
         String streetName,
-        List<String> buildingNumbers
+        List<Building> buildings
 ) {
+    public record Building(
+            String number,
+            List<String> groups
+    ) {
+    }
 }

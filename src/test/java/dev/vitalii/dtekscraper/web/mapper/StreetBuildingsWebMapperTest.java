@@ -18,14 +18,22 @@ class StreetBuildingsWebMapperTest {
     void shouldMapStreetBuildingsToResponse() {
         final StreetBuildings domain = new StreetBuildings(
                 "вул. Хрещатик",
-                List.of("1", "2", "10", "10/2", "10А")
+                List.of(
+                        new StreetBuildings.Building("1", List.of("GPV1.1")),
+                        new StreetBuildings.Building("2", List.of("GPV1.1", "GPV1.2")),
+                        new StreetBuildings.Building("10", List.of())
+                )
         );
 
         final StreetBuildingsResponse result = mapper.toResponse(domain);
 
         assertThat(result).isNotNull();
         assertThat(result.streetName()).isEqualTo("вул. Хрещатик");
-        assertThat(result.buildingNumbers()).containsExactly("1", "2", "10", "10/2", "10А");
+        assertThat(result.buildings()).containsExactly(
+                new StreetBuildingsResponse.Building("1", List.of("GPV1.1")),
+                new StreetBuildingsResponse.Building("2", List.of("GPV1.1", "GPV1.2")),
+                new StreetBuildingsResponse.Building("10", List.of())
+        );
     }
 
 
@@ -37,7 +45,7 @@ class StreetBuildingsWebMapperTest {
 
         assertThat(result).isNotNull();
         assertThat(result.streetName()).isEqualTo("вул. Хрещатик");
-        assertThat(result.buildingNumbers()).isEmpty();
+        assertThat(result.buildings()).isEmpty();
     }
 
 

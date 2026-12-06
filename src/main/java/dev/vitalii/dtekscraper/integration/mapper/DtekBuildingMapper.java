@@ -8,35 +8,36 @@ import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 
 import java.util.List;
-import java.util.Objects;
+import java.util.Map;
 
 @Mapper
 public interface DtekBuildingMapper {
 
-    @Mapping(target = "streetName", source = "streetName")
-    @Mapping(
-            target = "buildingNumbers",
-            source = "response",
-            qualifiedByName = "extractBuildingNumbers",
-            defaultExpression = "java(java.util.List.of())"
-    )
+    @Mapping(target = "buildings", source = "response", qualifiedByName = "extractBuildings")
     StreetBuildings toModel(String streetName, HomeNumResponse response);
 
-    @Named("extractBuildingNumbers")
-    default List<String> extractBuildingNumbers(HomeNumResponse response) {
+    @Named("extractBuildings")
+    default List<StreetBuildings.Building> extractBuildings(HomeNumResponse response) {
         if (response == null
                 || Boolean.FALSE.equals(response.result())
                 || response.data() == null) {
             return List.of();
         }
-        return response.data()
-                .keySet()
+
+        return response.data().entrySet()
                 .stream()
-                .filter(Objects::nonNull)
-                .map(String::trim)
-                .filter(number -> !number.isBlank())
-                .distinct()
-                .sorted(BuildingNumberComparator.INSTANCE)
+                .sorted(Map.Entry.comparingByKey(BuildingNumberComparator.INSTANCE))
+                .map(DtekBuildingMapper::toBuilding)
                 .toList();
+    }
+
+    private static StreetBuildings.Building toBuilding(Map.Entry<String, HomeNumResponse.Datum> entry) {
+        final HomeNumResponse.Datum datum = entry.getValue();
+
+        final List<String> groups = (datum != null && datum.subTypeReason() != null)
+                ? List.copyOf(datum.subTypeReason())
+                : List.of();
+
+        return new StreetBuildings.Building(entry.getKey(), groups);
     }
 }

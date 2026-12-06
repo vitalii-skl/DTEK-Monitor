@@ -20,7 +20,7 @@ public class BuildingService {
     private final StreetBuildingsCache streetBuildingsCache;
 
 
-    public StreetBuildings findBuildingNumbers(Long streetId) {
+    public StreetBuildings getStreetBuildings(Long streetId) {
         return streetBuildingsCache.get(streetId)
                 .orElseGet(() -> fetchAndCache(streetId));
     }

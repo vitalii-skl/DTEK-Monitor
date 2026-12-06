@@ -21,7 +21,7 @@ public class BuildingController {
     @GetMapping
     public StreetBuildingsResponse findBuildings(@RequestParam Long streetId) {
         return streetBuildingsWebMapper.toResponse(
-                buildingService.findBuildingNumbers(streetId)
+                buildingService.getStreetBuildings(streetId)
         );
     }
 }

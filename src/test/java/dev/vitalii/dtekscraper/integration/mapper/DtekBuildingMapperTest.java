@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -17,6 +18,9 @@ class DtekBuildingMapperTest {
     private static final HomeNumResponse.Datum EMPTY_DATUM =
             new HomeNumResponse.Datum(null, null, null, null, null, null, null);
 
+    private HomeNumResponse.Datum datumWithGroups(List<String> groups) {
+        return new HomeNumResponse.Datum(null, null, null, null, groups, null, null);
+    }
 
     private static HomeNumResponse responseWithData(Map<String, HomeNumResponse.Datum> data) {
         return new HomeNumResponse(
@@ -25,44 +29,60 @@ class DtekBuildingMapperTest {
     }
 
     @Test
-    void shouldExtractTrimAndSortBuildingNumbers() {
+    void shouldExtractGroupsAndSortBuildings() {
         final Map<String, HomeNumResponse.Datum> data = new HashMap<>();
-        data.put("10Б", EMPTY_DATUM);
-        data.put(" 2 ", EMPTY_DATUM);
+        data.put("10Б", datumWithGroups(List.of("GVP2.1")));
+        data.put("2", datumWithGroups(List.of("GVP1.1", "GVP1.2")));
         data.put("10/2", EMPTY_DATUM);
-        data.put("10А", EMPTY_DATUM);
-        data.put("10", EMPTY_DATUM);
-        data.put(" 10 ", EMPTY_DATUM);
-        data.put("   ", EMPTY_DATUM);
-        data.put(null, EMPTY_DATUM);
+        data.put("10А", null);
+        data.put("10", datumWithGroups(List.of("GVP3.1")));
 
         final HomeNumResponse response = responseWithData(data);
 
         final StreetBuildings result = mapper.toModel("вул. Хрещатик", response);
 
         assertThat(result.streetName()).isEqualTo("вул. Хрещатик");
-        assertThat(result.buildingNumbers())
-                .containsExactly("2", "10", "10/2", "10А", "10Б");
+        assertThat(result.buildings()).containsExactly(
+                new StreetBuildings.Building("2", List.of("GVP1.1", "GVP1.2")),
+                new StreetBuildings.Building("10", List.of("GVP3.1")),
+                new StreetBuildings.Building("10/2", List.of()),
+                new StreetBuildings.Building("10А", List.of()),
+                new StreetBuildings.Building("10Б", List.of("GVP2.1"))
+        );
     }
 
-
     @Test
-    void shouldReturnEmptyListWhenResponseIsNull() {
+    void shouldReturnNullBuildingsWhenResponseIsNull() {
         final StreetBuildings result = mapper.toModel("вул. Хрещатик", null);
 
         assertThat(result.streetName()).isEqualTo("вул. Хрещатик");
-        assertThat(result.buildingNumbers()).isEmpty();
+        assertThat(result.buildings()).isEmpty();
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenResultIsFalse() {
+        final Map<String, HomeNumResponse.Datum> data = Map.of("10", datumWithGroups(List.of("GVP1.1")));
+        final HomeNumResponse response = new HomeNumResponse(
+                false, null, null, null, null, null, null, null, data, null, null
+        );
+
+        final StreetBuildings result = mapper.toModel("вул. Хрещатик", response);
+
+        assertThat(result.streetName()).isEqualTo("вул. Хрещатик");
+        assertThat(result.buildings()).isEmpty();
     }
 
 
     @Test
     void shouldReturnEmptyListWhenDataIsNull() {
-        final HomeNumResponse response = new HomeNumResponse(null, null, null, null, null, null, null, null, null, null, null);
+        final HomeNumResponse response = new HomeNumResponse(
+                true, null, null, null, null, null, null, null, null, null, null
+        );
 
         final StreetBuildings result = mapper.toModel("вул. Хрещатик", response);
 
         assertThat(result.streetName()).isEqualTo("вул. Хрещатик");
-        assertThat(result.buildingNumbers()).isEmpty();
+        assertThat(result.buildings()).isEmpty();
     }
 
 
