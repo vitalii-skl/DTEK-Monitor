@@ -16,13 +16,13 @@ services:
     volumes:
       - postgres-storage:/var/lib/postgresql
     networks:
-      - dtek-scraper-network
+      - dtek-monitor-network
 
 volumes:
   postgres-storage:
-    name: dtek-scraper-volume
+    name: dtek-monitor-volume
 
 networks:
-  dtek-scraper-network:
+  dtek-monitor-network:
     name: default-network
     driver: bridge

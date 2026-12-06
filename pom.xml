@@ -9,10 +9,10 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>dev.vitalii</groupId>
-    <artifactId>DtekScraper</artifactId>
+    <artifactId>dtek-monitor</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>DtekScraper</name>
-    <description>DtekScraper</description>
+    <name>dtek-monitor</name>
+    <description>DtekMonitor</description>
     <url/>
     <licenses>
         <license/>
@@ -49,6 +49,7 @@
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
+            <version>42.7.15</version>
             <scope>runtime</scope>
         </dependency>
 

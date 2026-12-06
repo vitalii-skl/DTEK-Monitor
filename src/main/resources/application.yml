@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: DtekScraper
+    name: DtekMonitor
   jackson:
     deserialization:
       fail-on-unknown-properties: false
@@ -32,7 +32,7 @@ spring:
 security:
   jwt:
     secret: ${JWT_SECRET}
-    issuer: dtek-scraper
+    issuer: dtek-monitor
     ttl: PT15M
   refresh-token:
     cookie:
