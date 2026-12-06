@@ -34,22 +34,16 @@ public class BuildingService {
 
         final StreetBuildings streetBuildings = dtekBuildingMapper.toModel(street.getName(), response);
 
-        if (shouldCache(streetId, streetBuildings)) {
+        if (shouldCache(streetBuildings)) {
             streetBuildingsCache.put(streetId, streetBuildings);
         }
 
         return streetBuildings;
     }
 
-    private boolean shouldCache(Long streetId, StreetBuildings streetBuildings) {
-        if (streetBuildings == null
-                || streetBuildings.buildingNumbers() == null
-                || streetBuildings.buildingNumbers().isEmpty()) {
-            return false;
-        }
-
-        return streetBuildingsCache.get(streetId)
-                .map(cached -> !streetBuildings.equals(cached))
-                .orElse(true);
+    private boolean shouldCache(StreetBuildings streetBuildings) {
+        return streetBuildings != null
+                && streetBuildings.buildings() != null
+                && !streetBuildings.buildings().isEmpty();
     }
 }
