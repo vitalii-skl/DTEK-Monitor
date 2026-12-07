@@ -3,8 +3,8 @@ package dev.vitalii.dtekmonitor.core.service;
 import dev.vitalii.dtekmonitor.core.cache.StreetActiveOutagesCache;
 import dev.vitalii.dtekmonitor.core.cache.StreetBuildingsCache;
 import dev.vitalii.dtekmonitor.core.entity.Street;
-import dev.vitalii.dtekmonitor.core.model.StreetActiveOutages;
-import dev.vitalii.dtekmonitor.core.model.StreetBuildings;
+import dev.vitalii.dtekmonitor.core.exception.BuildingNotFoundException;
+import dev.vitalii.dtekmonitor.core.model.*;
 import dev.vitalii.dtekmonitor.integration.DtekMonitorService;
 import dev.vitalii.dtekmonitor.integration.dto.HomeNumRequest;
 import dev.vitalii.dtekmonitor.integration.dto.HomeNumResponse;
@@ -40,6 +40,27 @@ public class BuildingService {
     public StreetActiveOutages getStreetActiveOutages(Long streetId) {
         return streetActiveOutagesCache.get(streetId)
                 .orElseGet(() -> fetchAndCache(streetService.findById(streetId)).activeOutages());
+    }
+
+    public BuildingActiveOutage getBuildingActiveOutage(Long streetId, String buildingNumber) {
+        final StreetActiveOutages activeOutages = getStreetActiveOutages(streetId);
+
+        final StreetBuildings buildings = getStreetBuildings(streetId);
+        if (buildings.findBuilding(buildingNumber).isEmpty()) {
+            throw new BuildingNotFoundException(buildingNumber);
+        }
+
+        final OutageDetail detail = activeOutages.findByBuildingNumber(buildingNumber)
+                .orElse(null);
+
+        return new BuildingActiveOutage(
+                activeOutages.streetName(),
+                new OutageBuilding(
+                        buildingNumber,
+                        detail
+                ),
+                activeOutages.reportedAt()
+        );
     }
 
     public void refreshStreet(Street street) {
