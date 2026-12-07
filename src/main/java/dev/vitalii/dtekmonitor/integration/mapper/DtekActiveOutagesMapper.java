@@ -1,5 +1,7 @@
 package dev.vitalii.dtekmonitor.integration.mapper;
 
+import dev.vitalii.dtekmonitor.core.model.OutageBuilding;
+import dev.vitalii.dtekmonitor.core.model.OutageDetail;
 import dev.vitalii.dtekmonitor.core.model.StreetActiveOutages;
 import dev.vitalii.dtekmonitor.core.util.BuildingNumberComparator;
 import dev.vitalii.dtekmonitor.core.util.DtekDateTimeConverter;
@@ -18,7 +20,7 @@ public interface DtekActiveOutagesMapper {
             return null;
         }
 
-        final List<StreetActiveOutages.Building> buildings = response.data().entrySet()
+        final List<OutageBuilding> buildings = response.data().entrySet()
                 .stream()
                 .filter(entry -> hasActiveOutage(entry.getValue()))
                 .sorted(Map.Entry.comparingByKey(BuildingNumberComparator.INSTANCE))
@@ -50,7 +52,7 @@ public interface DtekActiveOutagesMapper {
                 );
     }
 
-    private static StreetActiveOutages.Building toBuilding(
+    private static OutageBuilding toBuilding(
             Map.Entry<String, HomeNumResponse.Datum> entry) {
         final HomeNumResponse.Datum datum = entry.getValue();
 
@@ -59,9 +61,9 @@ public interface DtekActiveOutagesMapper {
         final Instant startedAt = DtekDateTimeConverter.fromTimeDate(datum.startDate());
         final Instant predictedEndAt = DtekDateTimeConverter.fromTimeDate(datum.endDate());
 
-        return new StreetActiveOutages.Building(
+        return new OutageBuilding(
                 buildingNumber,
-                new StreetActiveOutages.Detail(
+                new OutageDetail(
                         outageDescription,
                         startedAt,
                         predictedEndAt

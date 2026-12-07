@@ -6,7 +6,7 @@ import java.util.Optional;
 
 public record StreetActiveOutages(
         String streetName,
-        List<Building> buildings,
+        List<OutageBuilding> buildings,
         Instant reportedAt
 ) {
     public Optional<OutageDetail> findByBuildingNumber(String buildingNumber) {
@@ -16,12 +16,6 @@ public record StreetActiveOutages(
         return buildings.stream()
                 .filter(building -> buildingNumber.equals(building.number()))
                 .findFirst()
-                .map(Building::detail);
-    }
-
-    public record Building(
-            String number,
-            OutageDetail detail
-    ) {
+                .map(OutageBuilding::detail);
     }
 }
