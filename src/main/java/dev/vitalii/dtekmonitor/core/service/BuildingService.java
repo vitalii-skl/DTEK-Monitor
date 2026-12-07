@@ -1,12 +1,15 @@
 package dev.vitalii.dtekmonitor.core.service;
 
+import dev.vitalii.dtekmonitor.core.cache.StreetActiveOutagesCache;
 import dev.vitalii.dtekmonitor.core.cache.StreetBuildingsCache;
 import dev.vitalii.dtekmonitor.core.entity.Street;
+import dev.vitalii.dtekmonitor.core.model.StreetActiveOutages;
 import dev.vitalii.dtekmonitor.core.model.StreetBuildings;
 import dev.vitalii.dtekmonitor.integration.DtekMonitorService;
 import dev.vitalii.dtekmonitor.integration.dto.HomeNumRequest;
 import dev.vitalii.dtekmonitor.integration.dto.HomeNumResponse;
 import dev.vitalii.dtekmonitor.integration.exception.DtekException;
+import dev.vitalii.dtekmonitor.integration.mapper.DtekActiveOutagesMapper;
 import dev.vitalii.dtekmonitor.integration.mapper.DtekBuildingMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -20,19 +23,30 @@ public class BuildingService {
     private final StreetService streetService;
     private final DtekBuildingMapper dtekBuildingMapper;
     private final StreetBuildingsCache streetBuildingsCache;
+    private final StreetActiveOutagesCache streetActiveOutagesCache;
+    private final DtekActiveOutagesMapper dtekActiveOutagesMapper;
 
 
     public StreetBuildings getStreetBuildings(Long streetId) {
         return streetBuildingsCache.get(streetId)
-                .orElseGet(() -> fetchAndCache(streetService.findById(streetId)));
+                .orElseGet(() -> fetchAndCache(streetService.findById(streetId)).buildings());
     }
 
     public StreetBuildings getStreetBuildings(Street street) {
         return streetBuildingsCache.get(street.getId())
-                .orElseGet(() -> fetchAndCache(street));
+                .orElseGet(() -> fetchAndCache(street).buildings());
     }
 
-    private StreetBuildings fetchAndCache(Street street) {
+    public StreetActiveOutages getStreetActiveOutages(Long streetId) {
+        return streetActiveOutagesCache.get(streetId)
+                .orElseGet(() -> fetchAndCache(streetService.findById(streetId)).activeOutages());
+    }
+
+    public void refreshStreet(Street street) {
+        fetchAndCache(street);
+    }
+
+    private StreetData fetchAndCache(Street street) {
         final HomeNumResponse response = monitorService.getHomeNum(
                 HomeNumRequest.forStreet(street.getName())
         );
@@ -40,17 +54,21 @@ public class BuildingService {
         validateResponse(response, street.getName());
 
         final StreetBuildings streetBuildings = dtekBuildingMapper.toModel(street.getName(), response);
+        final StreetActiveOutages activeOutages = dtekActiveOutagesMapper.toModel(street.getName(), response);
 
         if (shouldCache(streetBuildings)) {
             streetBuildingsCache.put(street.getId(), streetBuildings);
         }
+        streetActiveOutagesCache.put(street.getId(), activeOutages);
 
-        return streetBuildings;
+        return new StreetData(streetBuildings, activeOutages);
     }
 
     private static void validateResponse(HomeNumResponse response, String streetName) {
         if (response == null
-                || Boolean.FALSE.equals(response.result())
+                || !Boolean.TRUE.equals(response.result())
+                || response.updateTimestamp() == null
+                || response.updateTimestamp().isBlank()
                 || response.data() == null
                 || response.data().isEmpty()) {
             throw new DtekException(
@@ -64,5 +82,11 @@ public class BuildingService {
         return streetBuildings != null
                 && streetBuildings.buildings() != null
                 && !streetBuildings.buildings().isEmpty();
+    }
+
+    private record StreetData(
+            StreetBuildings buildings,
+            StreetActiveOutages activeOutages
+    ) {
     }
 }
