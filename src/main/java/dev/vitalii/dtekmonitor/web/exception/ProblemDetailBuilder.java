@@ -39,6 +39,11 @@ public class ProblemDetailBuilder {
         return this;
     }
 
+    public ProblemDetailBuilder addErrors(Map<String, String> errors) {
+        this.properties.put("errors", errors);
+        return this;
+    }
+
     public ProblemDetail build() {
         final ProblemDetail problem = ProblemDetail.forStatusAndDetail(this.httpStatus, this.detail);
         if (this.title != null) {

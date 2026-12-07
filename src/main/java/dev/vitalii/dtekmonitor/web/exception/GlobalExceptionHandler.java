@@ -6,6 +6,7 @@ import dev.vitalii.dtekmonitor.security.InvalidRefreshTokenException;
 import dev.vitalii.dtekmonitor.security.RefreshTokenCookieFactory;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.context.MessageSourceResolvable;
 import org.springframework.http.*;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -18,11 +19,16 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import tools.jackson.core.JacksonException;
 
+import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Log4j2
 @RequiredArgsConstructor
@@ -31,6 +37,26 @@ public class GlobalExceptionHandler {
 
     private final RefreshTokenCookieFactory refreshTokenCookieFactory;
 
+
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ProblemDetail handleHandlerMethodValidationException(HandlerMethodValidationException e) {
+        final Map<String, String> errors = new LinkedHashMap<>();
+
+        e.getParameterValidationResults().forEach(result -> {
+            final String paramName = result.getMethodParameter().getParameterName();
+            final String message = result.getResolvableErrors().stream()
+                    .map(MessageSourceResolvable::getDefaultMessage)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.joining(", "));
+            errors.put(paramName != null ? paramName : "parameter", message);
+        });
+
+        return ProblemDetailBuilder.forStatus(HttpStatus.BAD_REQUEST)
+                .title("Validation Failed")
+                .detail("Error in parameters: " + String.join(", ", errors.keySet()))
+                .addErrors(errors)
+                .build();
+    }
 
     @ExceptionHandler(DtekIntegrationException.class)
     public ProblemDetail handleIntegrationException(DtekIntegrationException e) {
@@ -85,7 +111,7 @@ public class GlobalExceptionHandler {
         return ProblemDetailBuilder.forStatus(HttpStatus.BAD_REQUEST)
                 .title("Validation Failed")
                 .detail("The request contains invalid parameters")
-                .addProperty("invalidParams", errors)
+                .addErrors(errors)
                 .build();
     }
 
@@ -154,8 +180,15 @@ public class GlobalExceptionHandler {
             HttpMediaTypeNotSupportedException.class,
             MissingServletRequestParameterException.class
     })
-    public ProblemDetail handleErrorResponse(Exception e) {
-        return ((ErrorResponse) e).getBody();
+    public ResponseEntity<ProblemDetail> handleErrorResponse(ErrorResponse e) {
+        final ProblemDetail body = e.getBody();
+
+        body.setProperty("timestamp", Instant.now());
+
+        return ResponseEntity
+                .status(e.getStatusCode())
+                .headers(e.getHeaders())
+                .body(body);
     }
 
     @ExceptionHandler(DtekException.class)
