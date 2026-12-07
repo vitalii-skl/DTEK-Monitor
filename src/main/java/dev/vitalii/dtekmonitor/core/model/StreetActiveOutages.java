@@ -9,7 +9,7 @@ public record StreetActiveOutages(
         List<Building> buildings,
         Instant reportedAt
 ) {
-    public Optional<Detail> findByBuildingNumber(String buildingNumber) {
+    public Optional<OutageDetail> findByBuildingNumber(String buildingNumber) {
         if (buildingNumber == null || buildings == null) {
             return Optional.empty();
         }
@@ -21,14 +21,7 @@ public record StreetActiveOutages(
 
     public record Building(
             String number,
-            Detail detail
-    ) {
-    }
-
-    public record Detail(
-            String description,
-            Instant startedAt,
-            Instant estimatedEndAt
+            OutageDetail detail
     ) {
     }
 }
