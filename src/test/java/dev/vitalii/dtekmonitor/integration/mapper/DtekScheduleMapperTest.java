@@ -66,7 +66,7 @@ class DtekScheduleMapperTest {
         // Then
         assertThat(result).isNotNull();
         assertThat(result.publishedAt()).isNotNull();
-        final Instant expectedPublishedAt = DtekDateTimeConverter.toInstant(updateTimestamp);
+        final Instant expectedPublishedAt = DtekDateTimeConverter.fromDateTime(updateTimestamp);
         assertThat(result.publishedAt()).isEqualTo(expectedPublishedAt);
 
         // 1. Verify Days are sorted chronologically

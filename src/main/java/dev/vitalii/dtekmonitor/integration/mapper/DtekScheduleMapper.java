@@ -23,7 +23,7 @@ public interface DtekScheduleMapper {
             return new Schedule(null, List.of());
         }
 
-        final Instant publishedAt = DtekDateTimeConverter.toInstant(response.fact().update());
+        final Instant publishedAt = DtekDateTimeConverter.fromDateTime(response.fact().update());
 
         final Map<String, Map<String, Map<String, String>>> rawData = response.fact().data();
 

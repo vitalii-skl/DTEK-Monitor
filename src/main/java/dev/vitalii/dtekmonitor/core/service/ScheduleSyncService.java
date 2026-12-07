@@ -28,7 +28,7 @@ public class ScheduleSyncService {
         try {
             final CheckDisconUpdateResponse rawResponse = dtekMonitorService.checkDisconUpdate(
                     new CheckDisconUpdateRequest(
-                            DtekDateTimeConverter.toDtekString(scheduleCache.getLastPublishedAt()))
+                            DtekDateTimeConverter.toDateTime(scheduleCache.getLastPublishedAt()))
             );
 
             final Schedule schedule = dtekScheduleMapper.toModel(rawResponse);
