@@ -15,6 +15,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import java.util.Set;
+
 @RequiredArgsConstructor
 @Service
 public class BuildingService {
@@ -65,6 +67,10 @@ public class BuildingService {
 
     public void refreshStreet(Street street) {
         fetchAndCache(street);
+    }
+
+    public void evictUnmonitoredOutages(Set<Long> monitoredStreetIds) {
+        streetActiveOutagesCache.evictExcept(monitoredStreetIds);
     }
 
     private StreetData fetchAndCache(Street street) {

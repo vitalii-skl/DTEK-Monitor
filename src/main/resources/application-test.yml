@@ -17,6 +17,8 @@ dtek:
   sync:
     streets:
       enabled: false
+    outages:
+      enabled: false
   cache:
     warmup:
       enabled: false

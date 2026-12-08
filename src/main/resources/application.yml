@@ -65,6 +65,12 @@ dtek:
   sync:
     streets:
       enabled: true
+    outages:
+      fixed-delay: 5m
+      initial-delay: 1m
+      delay-between-requests-min: 30s
+      delay-between-requests-max: 60s
+      enabled: true
   cache:
     warmup:
       enabled: true

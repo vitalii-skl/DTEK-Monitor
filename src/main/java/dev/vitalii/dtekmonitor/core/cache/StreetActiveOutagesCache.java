@@ -4,6 +4,7 @@ import dev.vitalii.dtekmonitor.core.model.StreetActiveOutages;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
@@ -26,5 +27,13 @@ public class StreetActiveOutagesCache {
                 && streetActiveOutages != null) {
             cache.put(streetId, streetActiveOutages);
         }
+    }
+
+    public void evictExcept(Set<Long> streetIds) {
+        if (streetIds == null || streetIds.isEmpty()) {
+            cache.clear();
+            return;
+        }
+        cache.keySet().retainAll(streetIds);
     }
 }
