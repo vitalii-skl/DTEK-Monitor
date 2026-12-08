@@ -55,11 +55,33 @@ public class StreetOutageSynchronizer {
             return;
         }
 
+        final SyncResult result = processStreets(monitoredStreets);
+
+        if (!result.aborted()) {
+            final Set<Long> monitoredIds = monitoredStreets.stream()
+                    .map(Street::getId)
+                    .collect(Collectors.toSet());
+
+            buildingService.evictUnmonitoredOutages(monitoredIds);
+
+            log.info(
+                    "Street outage synchronization completed: total={}, refreshed={}, failed={}",
+                    monitoredStreets.size(), result.refreshed(), result.failed()
+            );
+        } else {
+            log.warn(
+                    "Street outage sync aborted early: {}/{} processed before blocking. Cache eviction skipped.",
+                    result.totalProcessed(), monitoredStreets.size()
+            );
+        }
+    }
+
+    private SyncResult processStreets(List<Street> monitoredStreets) {
         int refreshed = 0;
         int failed = 0;
-        boolean cycleAborted = false;
+        boolean aborted = false;
 
-        for (int i = 0; i < monitoredStreets.size(); i++) {
+        for (int i = 0; i < monitoredStreets.size() && !aborted; i++) {
             final Street street = monitoredStreets.get(i);
 
             try {
@@ -73,7 +95,7 @@ public class StreetOutageSynchronizer {
                             "Sync aborted: Imperva/Rate-limit detected on street '{}' (id={}). Error: {}",
                             street.getName(), street.getId(), e.getMessage()
                     );
-                    cycleAborted = true;
+                    aborted = true;
                     break;
                 }
 
@@ -83,31 +105,13 @@ public class StreetOutageSynchronizer {
                 );
             }
 
-            if ((i < monitoredStreets.size() - 1)
-                    && !applyRandomDelay()) {
+            if ((i < monitoredStreets.size() - 1) && !applyRandomDelay()) {
                 log.info("Street outage sync stopped due to thread interruption");
-                cycleAborted = true;
-                break;
+                aborted = true;
             }
         }
 
-        if (!cycleAborted) {
-            final Set<Long> monitoredIds = monitoredStreets.stream()
-                    .map(Street::getId)
-                    .collect(Collectors.toSet());
-
-            buildingService.evictUnmonitoredOutages(monitoredIds);
-
-            log.info(
-                    "Street outage synchronization completed: total={}, refreshed={}, failed={}",
-                    monitoredStreets.size(), refreshed, failed
-            );
-        } else {
-            log.warn(
-                    "Street outage sync aborted early: {}/{} processed before blocking. Cache eviction skipped.",
-                    refreshed + failed, monitoredStreets.size()
-            );
-        }
+        return new SyncResult(refreshed, failed, aborted);
     }
 
     private boolean isRateLimitedOrBlocked(Throwable throwable) {
@@ -158,6 +162,16 @@ public class StreetOutageSynchronizer {
             Thread.currentThread().interrupt();
             log.warn("Sync interrupted during throttle delay: {}", e.getMessage());
             return false;
+        }
+    }
+
+    private record SyncResult(
+            int refreshed,
+            int failed,
+            boolean aborted
+    ) {
+        int totalProcessed() {
+            return refreshed + failed;
         }
     }
 }
