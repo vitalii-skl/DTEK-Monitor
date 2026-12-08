@@ -9,6 +9,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @RequiredArgsConstructor
 @Service
 public class StreetService {
@@ -28,5 +30,9 @@ public class StreetService {
     public Street findById(Long id) {
         return streetRepository.findByIdAndDeactivatedAtIsNull(id)
                 .orElseThrow(() -> new StreetNotFoundException(id));
+    }
+
+    public List<Street> findMonitoredStreets() {
+        return streetRepository.findMonitoredStreets();
     }
 }
