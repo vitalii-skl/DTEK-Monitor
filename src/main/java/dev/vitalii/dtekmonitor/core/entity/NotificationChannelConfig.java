@@ -3,6 +3,7 @@ package dev.vitalii.dtekmonitor.core.entity;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import dev.vitalii.dtekmonitor.core.model.NotificationChannelCode;
+import jakarta.validation.constraints.NotBlank;
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
 @JsonSubTypes({
@@ -11,18 +12,40 @@ import dev.vitalii.dtekmonitor.core.model.NotificationChannelCode;
 })
 public sealed interface NotificationChannelConfig {
 
-    NotificationChannelCode code();
+    NotificationChannelCode channelCode();
 
-    record Ntfy(String topicUrl, String token) implements NotificationChannelConfig {
+    private static String normalize(String value) {
+        return (value == null || value.isBlank())
+                ? null
+                : value.trim();
+    }
+
+    record Ntfy(
+            @NotBlank String topicUrl,
+            String token
+    ) implements NotificationChannelConfig {
+
+        public Ntfy {
+            topicUrl = normalize(topicUrl);
+            token = normalize(token);
+        }
+
         @Override
-        public NotificationChannelCode code() {
+        public NotificationChannelCode channelCode() {
             return NotificationChannelCode.NTFY;
         }
     }
 
-    record Telegram(String chatId) implements NotificationChannelConfig {
+    record Telegram(
+            @NotBlank String chatId
+    ) implements NotificationChannelConfig {
+
+        public Telegram {
+            chatId = normalize(chatId);
+        }
+
         @Override
-        public NotificationChannelCode code() {
+        public NotificationChannelCode channelCode() {
             return NotificationChannelCode.TELEGRAM;
         }
     }
