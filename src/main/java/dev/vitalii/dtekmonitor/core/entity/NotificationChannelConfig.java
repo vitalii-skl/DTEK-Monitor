@@ -14,6 +14,8 @@ public sealed interface NotificationChannelConfig {
 
     NotificationChannelCode channelCode();
 
+    String destinationKey();
+
     private static String normalize(String value) {
         return (value == null || value.isBlank())
                 ? null
@@ -34,6 +36,11 @@ public sealed interface NotificationChannelConfig {
         public NotificationChannelCode channelCode() {
             return NotificationChannelCode.NTFY;
         }
+
+        @Override
+        public String destinationKey() {
+            return topicUrl;
+        }
     }
 
     record Telegram(
@@ -47,6 +54,11 @@ public sealed interface NotificationChannelConfig {
         @Override
         public NotificationChannelCode channelCode() {
             return NotificationChannelCode.TELEGRAM;
+        }
+
+        @Override
+        public String destinationKey() {
+            return chatId;
         }
     }
 }

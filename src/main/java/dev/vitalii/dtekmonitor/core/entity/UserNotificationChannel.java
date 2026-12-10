@@ -33,6 +33,9 @@ public class UserNotificationChannel {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private NotificationChannel channel;
 
+    @Column(name = "destination_key", nullable = false, length = 255)
+    private String destinationKey;
+
     @Column(length = 64)
     private String label;
 

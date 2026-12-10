@@ -6,6 +6,7 @@ import dev.vitalii.dtekmonitor.core.entity.User;
 import dev.vitalii.dtekmonitor.core.entity.UserNotificationChannel;
 import dev.vitalii.dtekmonitor.core.exception.NotificationChannelUnavailableException;
 import dev.vitalii.dtekmonitor.core.exception.UserNotFoundException;
+import dev.vitalii.dtekmonitor.core.exception.UserNotificationChannelAlreadyExistsException;
 import dev.vitalii.dtekmonitor.core.exception.UserNotificationChannelNotFoundException;
 import dev.vitalii.dtekmonitor.core.repository.NotificationChannelRepository;
 import dev.vitalii.dtekmonitor.core.repository.UserNotificationChannelRepository;
@@ -46,11 +47,18 @@ public class UserNotificationChannelService {
         final NotificationChannel channel = notificationChannelRepository.findByCodeAndEnabledTrue(normalizedConfig.channelCode())
                 .orElseThrow(() -> new NotificationChannelUnavailableException(normalizedConfig.channelCode()));
 
+        final String destinationKey = normalizedConfig.destinationKey();
+
+        if (userNotificationChannelRepository.existsByUserIdAndChannelIdAndDestinationKey(userId, channel.getId(), destinationKey)) {
+            throw new UserNotificationChannelAlreadyExistsException(channel.getCode(), destinationKey);
+        }
+
         final Instant now = clock.instant();
 
         final UserNotificationChannel entity = new UserNotificationChannel();
         entity.setUser(user);
         entity.setChannel(channel);
+        entity.setDestinationKey(destinationKey);
         entity.setLabel(channel.getName());
         entity.setConfig(normalizedConfig);
         entity.setEnabled(true);

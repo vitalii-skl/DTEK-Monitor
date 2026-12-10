@@ -14,4 +14,6 @@ public interface UserNotificationChannelRepository extends JpaRepository<UserNot
 
     @EntityGraph(attributePaths = "channel")
     Optional<UserNotificationChannel> findByIdAndUserId(Long id, Long userId);
+
+    boolean existsByUserIdAndChannelIdAndDestinationKey(Long userId, Long channelId, String destinationKey);
 }
