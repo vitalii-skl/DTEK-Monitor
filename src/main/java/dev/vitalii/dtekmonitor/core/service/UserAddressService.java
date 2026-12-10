@@ -21,8 +21,6 @@ import java.util.List;
 @Service
 public class UserAddressService {
 
-    private static final String SQL_STATE_UNIQUE_VIOLATION = "23505";
-
     private final UserAddressRepository userAddressRepository;
     private final StreetRepository streetRepository;
     private final UserRepository userRepository;
@@ -66,7 +64,7 @@ public class UserAddressService {
 
     private boolean isUniqueConstraintViolation(DataIntegrityViolationException e) {
         return e.getMostSpecificCause() instanceof SQLException sqlException
-                && SQL_STATE_UNIQUE_VIOLATION.equals(sqlException.getSQLState());
+                && SqlStates.UNIQUE_VIOLATION.equals(sqlException.getSQLState());
     }
 
     private List<String> extractGroups(StreetBuildings streetBuildings, String building) {

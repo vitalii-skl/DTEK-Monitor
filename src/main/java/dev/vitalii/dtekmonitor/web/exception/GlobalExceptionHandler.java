@@ -6,7 +6,9 @@ import dev.vitalii.dtekmonitor.security.InvalidRefreshTokenException;
 import dev.vitalii.dtekmonitor.security.RefreshTokenCookieFactory;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.context.MessageSourceResolvable;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.*;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -35,8 +37,46 @@ import java.util.stream.Collectors;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final String VALIDATION_FAILED = "Validation Failed";
+
     private final RefreshTokenCookieFactory refreshTokenCookieFactory;
 
+
+    @ExceptionHandler(UserNotificationChannelAlreadyExistsException.class)
+    public ProblemDetail handleUserNotificationChannelAlreadyExistsException(UserNotificationChannelAlreadyExistsException e) {
+        return ProblemDetailBuilder.forStatus(HttpStatus.CONFLICT)
+                .title("Notification Channel Already Exists")
+                .detail(e.getMessage())
+                .addProperty("channelCode", e.getChannelCode())
+                .addProperty("destinationKey", e.getDestinationKey())
+                .build();
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleDataIntegrityViolationException(DataIntegrityViolationException e) {
+        final ConstraintViolationException cve = IntegrityErrorDetailResolver.findConstraintViolation(e);
+        final String sqlState = cve != null ? cve.getSQLState() : null;
+        final String constraint = cve != null ? cve.getConstraintName() : null;
+
+        log.warn("Data integrity violation: sqlState={}, constraint={}", sqlState, constraint, e);
+
+        return switch (sqlState) {
+            case SqlStates.UNIQUE_VIOLATION -> ProblemDetailBuilder.forStatus(HttpStatus.CONFLICT)
+                    .title("Data Conflict")
+                    .detail("The request conflicts with existing data.")
+                    .build();
+
+            case SqlStates.FOREIGN_KEY_VIOLATION -> ProblemDetailBuilder.forStatus(HttpStatus.CONFLICT)
+                    .title("Reference Constraint Violation")
+                    .detail("The referenced resource does not exist or is currently in use.")
+                    .build();
+
+            case null, default -> ProblemDetailBuilder.forStatus(HttpStatus.CONFLICT)
+                    .title("Data Constraint Violation")
+                    .detail("The request violates a data constraint.")
+                    .build();
+        };
+    }
 
     @ExceptionHandler(HandlerMethodValidationException.class)
     public ProblemDetail handleHandlerMethodValidationException(HandlerMethodValidationException e) {
@@ -52,7 +92,7 @@ public class GlobalExceptionHandler {
         });
 
         return ProblemDetailBuilder.forStatus(HttpStatus.BAD_REQUEST)
-                .title("Validation Failed")
+                .title(VALIDATION_FAILED)
                 .detail("Error in parameters: " + String.join(", ", errors.keySet()))
                 .addErrors(errors)
                 .build();
@@ -96,7 +136,7 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
         return ProblemDetailBuilder.forStatus(HttpStatus.BAD_REQUEST)
                 .detail("The request contains invalid parameters")
-                .title("Validation Failed")
+                .title(VALIDATION_FAILED)
                 .addProperty("invalidParams", RequestErrorDetailResolver.extractFieldErrors(e.getBindingResult()))
                 .build();
     }
@@ -109,7 +149,7 @@ public class GlobalExceptionHandler {
         );
 
         return ProblemDetailBuilder.forStatus(HttpStatus.BAD_REQUEST)
-                .title("Validation Failed")
+                .title(VALIDATION_FAILED)
                 .detail("The request contains invalid parameters")
                 .addErrors(errors)
                 .build();
