@@ -42,6 +42,14 @@ public class GlobalExceptionHandler {
     private final RefreshTokenCookieFactory refreshTokenCookieFactory;
 
 
+    @ExceptionHandler(InvalidNotificationChannelConfigException.class)
+    public ProblemDetail handleInvalidNotificationChannelConfigException(InvalidNotificationChannelConfigException e) {
+        return ProblemDetailBuilder.forStatus(HttpStatus.BAD_REQUEST)
+                .title("Invalid Notification Channel Config")
+                .detail(e.getMessage())
+                .build();
+    }
+
     @ExceptionHandler(UserNotificationChannelAlreadyExistsException.class)
     public ProblemDetail handleUserNotificationChannelAlreadyExistsException(UserNotificationChannelAlreadyExistsException e) {
         return ProblemDetailBuilder.forStatus(HttpStatus.CONFLICT)
