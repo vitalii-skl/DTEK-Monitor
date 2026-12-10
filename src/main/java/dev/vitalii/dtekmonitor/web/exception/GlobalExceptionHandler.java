@@ -42,6 +42,15 @@ public class GlobalExceptionHandler {
     private final RefreshTokenCookieFactory refreshTokenCookieFactory;
 
 
+    @ExceptionHandler(NotificationChannelUnavailableException.class)
+    public ProblemDetail handleNotificationChannelUnavailableException(NotificationChannelUnavailableException e) {
+        return ProblemDetailBuilder.forStatus(HttpStatus.CONFLICT)
+                .title("Notification Channel Unavailable")
+                .detail(e.getMessage())
+                .addProperty("channelCode", e.getChannelCode())
+                .build();
+    }
+
     @ExceptionHandler(InvalidNotificationChannelConfigException.class)
     public ProblemDetail handleInvalidNotificationChannelConfigException(InvalidNotificationChannelConfigException e) {
         return ProblemDetailBuilder.forStatus(HttpStatus.BAD_REQUEST)
