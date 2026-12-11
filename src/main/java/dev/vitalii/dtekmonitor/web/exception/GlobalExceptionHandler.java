@@ -42,6 +42,16 @@ public class GlobalExceptionHandler {
     private final RefreshTokenCookieFactory refreshTokenCookieFactory;
 
 
+    @ExceptionHandler(NotificationSubscriptionAlreadyExistsException.class)
+    public ProblemDetail handleNotificationSubscriptionAlreadyExistsException(NotificationSubscriptionAlreadyExistsException e) {
+        return ProblemDetailBuilder.forStatus(HttpStatus.CONFLICT)
+                .title("Notification Subscription Already Exists")
+                .detail(e.getMessage())
+                .addProperty("userAddressId", e.getUserAddressId())
+                .addProperty("userNotificationChannelId", e.getUserNotificationChannelId())
+                .build();
+    }
+
     @ExceptionHandler(NotificationChannelUnavailableException.class)
     public ProblemDetail handleNotificationChannelUnavailableException(NotificationChannelUnavailableException e) {
         return ProblemDetailBuilder.forStatus(HttpStatus.CONFLICT)
