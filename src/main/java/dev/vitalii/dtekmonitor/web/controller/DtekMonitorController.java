@@ -1,7 +1,7 @@
 package dev.vitalii.dtekmonitor.web.controller;
 
-import dev.vitalii.dtekmonitor.integration.DtekMonitorService;
-import dev.vitalii.dtekmonitor.integration.dto.*;
+import dev.vitalii.dtekmonitor.integration.dtek.DtekMonitorService;
+import dev.vitalii.dtekmonitor.integration.dtek.dto.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;

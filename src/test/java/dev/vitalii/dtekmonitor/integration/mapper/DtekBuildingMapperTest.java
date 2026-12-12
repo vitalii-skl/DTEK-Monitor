@@ -1,7 +1,8 @@
 package dev.vitalii.dtekmonitor.integration.mapper;
 
 import dev.vitalii.dtekmonitor.core.model.StreetBuildings;
-import dev.vitalii.dtekmonitor.integration.dto.HomeNumResponse;
+import dev.vitalii.dtekmonitor.integration.dtek.dto.HomeNumResponse;
+import dev.vitalii.dtekmonitor.integration.dtek.mapper.DtekBuildingMapper;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
 

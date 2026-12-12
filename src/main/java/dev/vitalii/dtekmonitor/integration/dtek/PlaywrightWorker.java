@@ -1,6 +1,6 @@
-package dev.vitalii.dtekmonitor.integration;
+package dev.vitalii.dtekmonitor.integration.dtek;
 
-import dev.vitalii.dtekmonitor.integration.exception.DtekException;
+import dev.vitalii.dtekmonitor.integration.dtek.exception.DtekException;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Component;
 

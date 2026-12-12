@@ -1,11 +1,11 @@
-package dev.vitalii.dtekmonitor.integration;
+package dev.vitalii.dtekmonitor.integration.dtek;
 
 import com.microsoft.playwright.APIResponse;
 import com.microsoft.playwright.PlaywrightException;
 import com.microsoft.playwright.options.FormData;
 import com.microsoft.playwright.options.RequestOptions;
-import dev.vitalii.dtekmonitor.integration.ImpervaSessionManager.ImpervaSession;
-import dev.vitalii.dtekmonitor.integration.exception.DtekException;
+import dev.vitalii.dtekmonitor.integration.dtek.ImpervaSessionManager.ImpervaSession;
+import dev.vitalii.dtekmonitor.integration.dtek.exception.DtekException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;

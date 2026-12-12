@@ -1,11 +1,11 @@
-package dev.vitalii.dtekmonitor.integration.mapper;
+package dev.vitalii.dtekmonitor.integration.dtek.mapper;
 
 import dev.vitalii.dtekmonitor.core.model.OutageBuilding;
 import dev.vitalii.dtekmonitor.core.model.OutageDetail;
 import dev.vitalii.dtekmonitor.core.model.StreetActiveOutages;
 import dev.vitalii.dtekmonitor.core.util.BuildingNumberComparator;
 import dev.vitalii.dtekmonitor.core.util.DtekDateTimeConverter;
-import dev.vitalii.dtekmonitor.integration.dto.HomeNumResponse;
+import dev.vitalii.dtekmonitor.integration.dtek.dto.HomeNumResponse;
 import org.mapstruct.Mapper;
 
 import java.time.Instant;

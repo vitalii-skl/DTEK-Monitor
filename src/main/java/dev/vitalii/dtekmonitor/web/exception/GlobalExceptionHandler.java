@@ -1,7 +1,7 @@
 package dev.vitalii.dtekmonitor.web.exception;
 
 import dev.vitalii.dtekmonitor.core.exception.*;
-import dev.vitalii.dtekmonitor.integration.exception.DtekException;
+import dev.vitalii.dtekmonitor.integration.dtek.exception.DtekException;
 import dev.vitalii.dtekmonitor.security.InvalidRefreshTokenException;
 import dev.vitalii.dtekmonitor.security.RefreshTokenCookieFactory;
 import lombok.RequiredArgsConstructor;

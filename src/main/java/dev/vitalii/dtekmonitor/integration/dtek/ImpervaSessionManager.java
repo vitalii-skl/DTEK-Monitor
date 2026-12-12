@@ -1,9 +1,9 @@
-package dev.vitalii.dtekmonitor.integration;
+package dev.vitalii.dtekmonitor.integration.dtek;
 
 import com.microsoft.playwright.*;
 import com.microsoft.playwright.options.RequestOptions;
 import com.microsoft.playwright.options.WaitForSelectorState;
-import dev.vitalii.dtekmonitor.integration.exception.DtekException;
+import dev.vitalii.dtekmonitor.integration.dtek.exception.DtekException;
 import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;

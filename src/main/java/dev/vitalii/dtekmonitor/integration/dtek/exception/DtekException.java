@@ -1,4 +1,4 @@
-package dev.vitalii.dtekmonitor.integration.exception;
+package dev.vitalii.dtekmonitor.integration.dtek.exception;
 
 import lombok.Getter;
 import org.springframework.http.HttpStatus;

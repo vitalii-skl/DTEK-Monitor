@@ -1,4 +1,4 @@
-package dev.vitalii.dtekmonitor.integration;
+package dev.vitalii.dtekmonitor.integration.dtek;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

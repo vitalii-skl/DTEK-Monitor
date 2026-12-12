@@ -1,4 +1,4 @@
-package dev.vitalii.dtekmonitor.integration.dto;
+package dev.vitalii.dtekmonitor.integration.dtek.dto;
 
 import java.util.List;
 

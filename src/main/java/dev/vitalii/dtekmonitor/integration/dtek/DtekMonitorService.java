@@ -1,6 +1,6 @@
-package dev.vitalii.dtekmonitor.integration;
+package dev.vitalii.dtekmonitor.integration.dtek;
 
-import dev.vitalii.dtekmonitor.integration.dto.*;
+import dev.vitalii.dtekmonitor.integration.dtek.dto.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;

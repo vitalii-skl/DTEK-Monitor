@@ -1,4 +1,4 @@
-package dev.vitalii.dtekmonitor.integration;
+package dev.vitalii.dtekmonitor.integration.dtek;
 
 import com.microsoft.playwright.options.FormData;
 import lombok.experimental.UtilityClass;

@@ -1,4 +1,4 @@
-package dev.vitalii.dtekmonitor.integration.mapper;
+package dev.vitalii.dtekmonitor.integration.dtek.mapper;
 
 import dev.vitalii.dtekmonitor.core.enums.PowerStatus;
 import dev.vitalii.dtekmonitor.core.model.Day;
@@ -6,7 +6,7 @@ import dev.vitalii.dtekmonitor.core.model.Schedule;
 import dev.vitalii.dtekmonitor.core.util.DtekConstants;
 import dev.vitalii.dtekmonitor.core.util.DtekDateTimeConverter;
 import dev.vitalii.dtekmonitor.core.util.GroupScheduleComparator;
-import dev.vitalii.dtekmonitor.integration.dto.CheckDisconUpdateResponse;
+import dev.vitalii.dtekmonitor.integration.dtek.dto.CheckDisconUpdateResponse;
 import org.mapstruct.Mapper;
 
 import java.time.Instant;

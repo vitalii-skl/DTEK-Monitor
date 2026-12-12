@@ -1,8 +1,8 @@
-package dev.vitalii.dtekmonitor.integration.mapper;
+package dev.vitalii.dtekmonitor.integration.dtek.mapper;
 
 import dev.vitalii.dtekmonitor.core.model.StreetBuildings;
 import dev.vitalii.dtekmonitor.core.util.BuildingNumberComparator;
-import dev.vitalii.dtekmonitor.integration.dto.HomeNumResponse;
+import dev.vitalii.dtekmonitor.integration.dtek.dto.HomeNumResponse;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
