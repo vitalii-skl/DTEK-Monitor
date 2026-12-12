@@ -57,6 +57,8 @@ playwright:
 dtek:
   notifications:
     delivery:
+      enabled: true
+      fixed-delay: 10s
       batch-size: 20
       max-attempts: 5
       lease-duration: 2m
