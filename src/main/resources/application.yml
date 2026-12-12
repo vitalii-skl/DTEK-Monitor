@@ -13,7 +13,7 @@ spring:
     properties:
       hibernate:
         default_schema: public
-        show_sql: true
+        show_sql: false
         jdbc:
           batch_size: 50
         order_inserts: true
@@ -58,7 +58,7 @@ dtek:
   notifications:
     delivery:
       enabled: true
-      fixed-delay: 10s
+      fixed-delay: 30s
       batch-size: 20
       max-attempts: 5
       lease-duration: 2m
