@@ -38,7 +38,7 @@ public class ScheduleChangeDetector {
         return changedByGroup;
     }
 
-    private static Map<String, Map<LocalDate, Map<String, PowerStatus>>> indexByGroup(Schedule schedule) {
+    static Map<String, Map<LocalDate, Map<String, PowerStatus>>> indexByGroup(Schedule schedule) {
         final Map<String, Map<LocalDate, Map<String, PowerStatus>>> result = new LinkedHashMap<>();
 
         if (schedule == null || schedule.days() == null) {
