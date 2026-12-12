@@ -55,6 +55,12 @@ playwright:
       attribute: content
 
 dtek:
+  notifications:
+    delivery:
+      batch-size: 20
+      max-attempts: 5
+      lease-duration: 2m
+      retry-delays: [ 1m, 5m, 15m, 60m ]
   scheduling:
     schedule:
       cron: 0 */5 * * * *
