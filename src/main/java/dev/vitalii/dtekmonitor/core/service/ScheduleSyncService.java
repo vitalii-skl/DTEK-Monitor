@@ -13,6 +13,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 @Log4j2
 @RequiredArgsConstructor
 @Service
@@ -38,9 +40,17 @@ public class ScheduleSyncService {
                 return;
             }
 
+            final Optional<Schedule> previous = scheduleCache.getActiveSchedule();
+
             if (scheduleCache.isNewer(schedule)) {
-                scheduleSnapshotService.saveSnapshot(new ScheduleSnapshot(schedule.publishedAt(), schedule.days()));
+                scheduleSnapshotService.saveSnapshot(
+                        new ScheduleSnapshot(schedule.publishedAt(), schedule.days()),
+                        previous.orElse(null),
+                        schedule
+                );
+
                 scheduleCache.updateIfNewer(schedule);
+
                 log.info("Persisted and cached new DTEK schedule: publishedAt={}", schedule.publishedAt());
             } else {
                 log.info("DTEK schedule unchanged: publishedAt={}", schedule.publishedAt());
