@@ -163,7 +163,7 @@ public class ScheduleNotificationFormatter {
         return String.format("%02d:%02d", totalMinutes / 60, totalMinutes % 60);
     }
 
-    private static String formatAddress(UserAddress address) {
+    static String formatAddress(UserAddress address) {
         final String streetLine = address.getStreet().getName() + ", " + address.getBuilding();
 
         if (address.getLabel() != null && !address.getLabel().isBlank()) {

@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
 import java.util.Set;
 
 @RequiredArgsConstructor
@@ -27,6 +28,7 @@ public class BuildingService {
     private final StreetBuildingsCache streetBuildingsCache;
     private final StreetActiveOutagesCache streetActiveOutagesCache;
     private final DtekActiveOutagesMapper dtekActiveOutagesMapper;
+    private final OutageNotificationService outageNotificationService;
 
 
     public StreetBuildings getStreetBuildings(Long streetId) {
@@ -66,7 +68,18 @@ public class BuildingService {
     }
 
     public void refreshStreet(Street street) {
-        fetchAndCache(street);
+        final Optional<StreetActiveOutages> previous = streetActiveOutagesCache.get(street.getId());
+        final StreetData fetched = fetch(street);
+
+        cacheBuildings(street.getId(), fetched.buildings());
+
+        if (previous.isPresent() && fetched.activeOutages() != null) {
+            outageNotificationService.enqueueOutageChanges(street.getId(), previous.get(), fetched.activeOutages());
+        }
+
+        if (fetched.activeOutages() != null) {
+            streetActiveOutagesCache.put(street.getId(), fetched.activeOutages());
+        }
     }
 
     public void evictUnmonitoredOutages(Set<Long> monitoredStreetIds) {
@@ -74,6 +87,18 @@ public class BuildingService {
     }
 
     private StreetData fetchAndCache(Street street) {
+        final StreetData fetched = fetch(street);
+
+        cacheBuildings(street.getId(), fetched.buildings());
+
+        if (fetched.activeOutages() != null) {
+            streetActiveOutagesCache.put(street.getId(), fetched.activeOutages());
+        }
+
+        return fetched;
+    }
+
+    private StreetData fetch(Street street) {
         final HomeNumResponse response = monitorService.getHomeNum(
                 HomeNumRequest.forStreet(street.getName())
         );
@@ -83,12 +108,13 @@ public class BuildingService {
         final StreetBuildings streetBuildings = dtekBuildingMapper.toModel(street.getName(), response);
         final StreetActiveOutages activeOutages = dtekActiveOutagesMapper.toModel(street.getName(), response);
 
-        if (shouldCache(streetBuildings)) {
-            streetBuildingsCache.put(street.getId(), streetBuildings);
-        }
-        streetActiveOutagesCache.put(street.getId(), activeOutages);
-
         return new StreetData(streetBuildings, activeOutages);
+    }
+
+    private void cacheBuildings(Long streetId, StreetBuildings streetBuildings) {
+        if (shouldCache(streetBuildings)) {
+            streetBuildingsCache.put(streetId, streetBuildings);
+        }
     }
 
     private static void validateResponse(HomeNumResponse response, String streetName) {

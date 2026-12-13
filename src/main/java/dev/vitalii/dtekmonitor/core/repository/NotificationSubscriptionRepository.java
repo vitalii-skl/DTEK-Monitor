@@ -47,4 +47,24 @@ public interface NotificationSubscriptionRepository extends JpaRepository<Notifi
                 and ua.groups && cast(:groups as text[])
             """, nativeQuery = true)
     List<Long> findActiveIdsByAnyGroup(@Param("groups") String[] groups);
+
+    @Query("""
+            select ns.id
+            from NotificationSubscription ns
+                join ns.userAddress ua
+                join ua.user u
+                join ns.userNotificationChannel unc
+                join unc.channel nc
+            where ns.enabled = true
+                and ua.enabled = true
+                and u.deactivatedAt is null
+                and unc.enabled = true
+                and nc.enabled = true
+                and ua.street.id = :streetId
+                and ua.building in :buildings
+            """)
+    List<Long> findActiveIdsByStreetAndBuildings(
+            @Param("streetId") Long streetId,
+            @Param("buildings") Collection<String> buildings
+    );
 }
