@@ -3,23 +3,17 @@ package dev.vitalii.dtekmonitor.core.service;
 import dev.vitalii.dtekmonitor.core.entity.NotificationPayload;
 import dev.vitalii.dtekmonitor.core.entity.NotificationSubscription;
 import dev.vitalii.dtekmonitor.core.model.NotificationEventType;
-import dev.vitalii.dtekmonitor.core.model.OutageDetail;
 import dev.vitalii.dtekmonitor.core.model.StreetActiveOutages;
 import dev.vitalii.dtekmonitor.core.repository.NotificationSubscriptionRepository;
 import dev.vitalii.dtekmonitor.core.service.OutageChangeDetector.OutageChange;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
-import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 
@@ -57,10 +51,11 @@ public class OutageNotificationService {
         final List<NotificationSubscription> subscriptions = notificationSubscriptionRepository
                 .findAllWithAddressByIdIn(subscriptionIds);
 
+        final String dedupKey = incoming.reportedAt().toString();
         final Instant expiresAt = clock.instant().plus(NOTIFICATION_TTL);
         int enqueued = 0;
 
-        for (final NotificationSubscription subscription : subscriptions) {
+        for (NotificationSubscription subscription : subscriptions) {
             final OutageChange change = changesByBuilding.get(subscription.getUserAddress().getBuilding());
 
             if (change == null) {
@@ -73,7 +68,7 @@ public class OutageNotificationService {
             notificationDeliveryService.enqueue(
                     subscription.getId(),
                     toEventType(change.kind()),
-                    buildDedupKey(change),
+                    dedupKey,
                     payload,
                     expiresAt
             );
@@ -82,8 +77,8 @@ public class OutageNotificationService {
         }
 
         log.info(
-                "Enqueued active outage notifications: streetId={}, changedBuildings={}, subscriptions={}",
-                streetId, changesByBuilding.keySet(), enqueued
+                "Enqueued active outage notifications: reportedAt={}, streetId={}, changedBuildings={}, subscriptions={}",
+                incoming.reportedAt(), streetId, changesByBuilding.keySet(), enqueued
         );
     }
 
@@ -92,39 +87,5 @@ public class OutageNotificationService {
             case DETECTED, UPDATED -> NotificationEventType.OUTAGE_DETECTED;
             case CLEARED -> NotificationEventType.OUTAGE_CLEARED;
         };
-    }
-
-    private static String buildDedupKey(OutageChange change) {
-        final OutageDetail detail = change.kind() == OutageChange.Kind.CLEARED
-                ? change.previous()
-                : change.current();
-
-        return sha256(
-                change.kind().name(),
-                detail != null ? detail.description() : null,
-                detail != null && detail.startedAt() != null ? detail.startedAt().toString() : null,
-                detail != null && detail.estimatedEndAt() != null ? detail.estimatedEndAt().toString() : null
-        );
-    }
-
-    private static String sha256(@Nullable String... fields) {
-        try {
-            final MessageDigest digest = MessageDigest.getInstance("SHA-256");
-
-            for (String field : fields) {
-                if (field == null) {
-                    digest.update("null;".getBytes(StandardCharsets.UTF_8));
-                } else {
-                    final byte[] bytes = field.getBytes(StandardCharsets.UTF_8);
-                    digest.update((bytes.length + ":").getBytes(StandardCharsets.UTF_8));
-                    digest.update(bytes);
-                    digest.update((byte) ';');
-                }
-            }
-
-            return HexFormat.of().formatHex(digest.digest());
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 algorithm is not available", e);
-        }
     }
 }

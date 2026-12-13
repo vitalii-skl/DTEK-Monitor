@@ -73,11 +73,14 @@ public class BuildingService {
 
         cacheBuildings(street.getId(), fetched.buildings());
 
-        if (previous.isPresent() && fetched.activeOutages() != null) {
+        if (previous.isPresent()
+                && fetched.activeOutages() != null
+                && fetched.activeOutages().reportedAt() != null) {
             outageNotificationService.enqueueOutageChanges(street.getId(), previous.get(), fetched.activeOutages());
         }
 
-        if (fetched.activeOutages() != null) {
+        if (fetched.activeOutages() != null
+                && fetched.activeOutages().reportedAt() != null) {
             streetActiveOutagesCache.put(street.getId(), fetched.activeOutages());
         }
     }
