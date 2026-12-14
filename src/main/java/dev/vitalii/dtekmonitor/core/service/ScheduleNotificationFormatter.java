@@ -3,6 +3,7 @@ package dev.vitalii.dtekmonitor.core.service;
 import dev.vitalii.dtekmonitor.core.entity.NotificationPayload;
 import dev.vitalii.dtekmonitor.core.entity.UserAddress;
 import dev.vitalii.dtekmonitor.core.enums.PowerStatus;
+import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
@@ -10,6 +11,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
+@RequiredArgsConstructor
 @Component
 public class ScheduleNotificationFormatter {
 
@@ -18,12 +20,23 @@ public class ScheduleNotificationFormatter {
     private static final int SLOTS_PER_DAY = HOURS_PER_DAY * 2;
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
+    private final NotificationMessages messages;
+
 
     @Nullable
     public NotificationPayload format(
             UserAddress address,
             Map<String, Set<LocalDate>> changedByGroup,
             Map<String, Map<LocalDate, Map<String, PowerStatus>>> incomingByGroup) {
+        return format(address, changedByGroup, incomingByGroup, messages.defaultLocale());
+    }
+
+    @Nullable
+    public NotificationPayload format(
+            UserAddress address,
+            Map<String, Set<LocalDate>> changedByGroup,
+            Map<String, Map<LocalDate, Map<String, PowerStatus>>> incomingByGroup,
+            Locale locale) {
         final Map<String, Set<LocalDate>> matchedByGroup = new LinkedHashMap<>();
 
         for (String group : address.getGroups()) {
@@ -41,8 +54,8 @@ public class ScheduleNotificationFormatter {
         final boolean singleGroup = matchedByGroup.size() == 1;
         final String addressTitle = formatAddress(address);
         final String title = singleGroup
-                ? "Schedule updated: " + addressTitle + " - " + matchedByGroup.keySet().iterator().next()
-                : "Schedule updated: " + addressTitle;
+                ? messages.render("schedule.title.single", locale, Map.of("address", addressTitle, "group", matchedByGroup.keySet().iterator().next()))
+                : messages.render("schedule.title.multiple", locale, Map.of("address", addressTitle));
 
         final List<String> sections = new ArrayList<>();
 
@@ -52,44 +65,52 @@ public class ScheduleNotificationFormatter {
 
             if (singleGroup) {
                 for (LocalDate date : entry.getValue()) {
-                    sections.add(formatDaySection(date, groupDays.get(date)));
+                    sections.add(formatDaySection(date, groupDays.get(date), locale));
                 }
             } else {
-                sections.add(formatGroupSection(group, entry.getValue(), groupDays));
+                sections.add(formatGroupSection(group, entry.getValue(), groupDays, locale));
             }
         }
 
         return new NotificationPayload(title, String.join("\n\n", sections), DEFAULT_PRIORITY);
     }
 
-    private static String formatGroupSection(
+    private String formatGroupSection(
             String group,
             Set<LocalDate> dates,
-            Map<LocalDate, Map<String, PowerStatus>> groupDays) {
+            Map<LocalDate, Map<String, PowerStatus>> groupDays,
+            Locale locale) {
         final List<String> daySections = new ArrayList<>(dates.size());
 
         for (LocalDate date : dates) {
-            daySections.add(formatDaySection(date, groupDays.get(date)));
+            daySections.add(formatDaySection(date, groupDays.get(date), locale));
         }
 
-        return group + "\n" + String.join("\n", daySections);
+        final String header = messages.render("schedule.group.header", locale, Map.of("group", group));
+
+        return header + "\n" + String.join("\n", daySections);
     }
 
-    private static String formatDaySection(
+    private String formatDaySection(
             LocalDate date,
-            @Nullable Map<String, PowerStatus> hours) {
-        final StringBuilder section = new StringBuilder(DATE_FORMATTER.format(date)).append(":");
+            @Nullable Map<String, PowerStatus> hours,
+            Locale locale) {
+        final StringBuilder section = new StringBuilder(
+                messages.render("schedule.day.header", locale, Map.of("date", DATE_FORMATTER.format(date)))
+        );
 
-        for (final String line : formatDayLines(hours)) {
-            section.append("\n• ").append(line);
+        for (final String line : formatDayLines(hours, locale)) {
+            section
+                    .append("\n")
+                    .append(messages.render("schedule.day.line", locale, Map.of("line", line)));
         }
 
         return section.toString();
     }
 
-    private static List<String> formatDayLines(@Nullable Map<String, PowerStatus> hours) {
+    private List<String> formatDayLines(@Nullable Map<String, PowerStatus> hours, Locale locale) {
         if (hours == null || hours.isEmpty()) {
-            return List.of("Schedule data unavailable");
+            return List.of(messages.render("schedule.day.unavailable", locale));
         }
 
         final SlotState[] slots = new SlotState[SLOTS_PER_DAY];
@@ -126,16 +147,18 @@ public class ScheduleNotificationFormatter {
             }
         }
 
-        final List<String> intervals = mergeSlots(slots);
+        final List<String> intervals = mergeSlots(slots, locale);
 
         if (intervals.isEmpty()) {
-            return List.of(hasKnownStatus ? "No scheduled outages" : "Schedule data unavailable");
+            final String key = hasKnownStatus ? "schedule.day.no-outages" : "schedule.day.unavailable";
+
+            return List.of(messages.render(key, locale));
         }
 
         return intervals;
     }
 
-    private static List<String> mergeSlots(SlotState[] slots) {
+    private List<String> mergeSlots(SlotState[] slots, Locale locale) {
         final List<String> intervals = new ArrayList<>();
 
         SlotState active = SlotState.NONE;
@@ -146,8 +169,10 @@ public class ScheduleNotificationFormatter {
 
             if (current != active) {
                 if (active != SlotState.NONE) {
-                    final String suffix = active == SlotState.POSSIBLE_OUTAGE ? " (possible)" : "";
-                    intervals.add(formatSlot(start) + "-" + formatSlot(i) + suffix);
+                    final String key = active == SlotState.POSSIBLE_OUTAGE
+                            ? "schedule.interval.possible"
+                            : "schedule.interval";
+                    intervals.add(messages.render(key, locale, Map.of("start", formatSlot(start), "end", formatSlot(i))));
                 }
                 active = current;
                 start = i;
