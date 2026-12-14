@@ -16,6 +16,11 @@ public class NotificationClientConfig {
         return buildRestClient();
     }
 
+    @Bean("telegramRestClient")
+    public RestClient telegramRestClient() {
+        return buildRestClient();
+    }
+
     private static RestClient buildRestClient() {
         final HttpClient httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(5))

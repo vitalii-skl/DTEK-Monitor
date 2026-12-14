@@ -5,6 +5,7 @@ import dev.vitalii.dtekmonitor.core.repository.NotificationSubscriptionRepositor
 import dev.vitalii.dtekmonitor.core.service.NotificationDeliveryService;
 import dev.vitalii.dtekmonitor.integration.notification.NotificationSendException;
 import dev.vitalii.dtekmonitor.integration.notification.NtfyNotificationSender;
+import dev.vitalii.dtekmonitor.integration.notification.TelegramNotificationSender;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.jspecify.annotations.Nullable;
@@ -32,6 +33,7 @@ public class NotificationDeliveryWorker {
     private final NotificationDeliveryService notificationDeliveryService;
     private final NotificationSubscriptionRepository notificationSubscriptionRepository;
     private final NtfyNotificationSender ntfyNotificationSender;
+    private final TelegramNotificationSender telegramNotificationSender;
     private final Clock clock;
 
 
@@ -94,8 +96,7 @@ public class NotificationDeliveryWorker {
     private void send(UserNotificationChannel channel, NotificationPayload payload) {
         switch (channel.getConfig()) {
             case NotificationChannelConfig.Ntfy ntfy -> ntfyNotificationSender.send(ntfy, payload);
-            case NotificationChannelConfig.Telegram _ ->
-                    throw new NotificationSendException(false, "Telegram notification sender is not implemented yet");
+            case NotificationChannelConfig.Telegram telegram -> telegramNotificationSender.send(telegram, payload);
         }
     }
 
