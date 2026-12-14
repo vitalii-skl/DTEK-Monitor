@@ -8,6 +8,7 @@ create table public.users
     role           varchar(32)  not null default 'USER',
     name           varchar(100),
     created_at     timestamptz  not null default now(),
+    updated_at     timestamptz  not null default now(),
     deactivated_at timestamptz,
 
     constraint pk_users primary key (id)

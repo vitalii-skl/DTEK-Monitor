@@ -38,14 +38,18 @@ public class User {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
+
     @Column(name = "deactivated_at")
     private Instant deactivatedAt;
 
 
-    public User(@NonNull String email, @NonNull String passwordHash, @NonNull Instant createdAt) {
+    public User(@NonNull String email, @NonNull String passwordHash, @NonNull Instant now) {
         this.email = email.trim().toLowerCase(Locale.ROOT);
         this.passwordHash = passwordHash;
         this.role = Role.USER;
-        this.createdAt = createdAt;
+        this.createdAt = now;
+        this.updatedAt = now;
     }
 }
