@@ -34,6 +34,9 @@ public class NotificationSubscription {
     @Column(nullable = false)
     private boolean enabled = true;
 
+    @Column
+    private String label;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

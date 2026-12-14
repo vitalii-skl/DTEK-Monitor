@@ -38,7 +38,8 @@ public class NotificationSubscriptionController {
                 notificationSubscriptionService.create(
                         actor.id(),
                         request.userAddressId(),
-                        request.userNotificationChannelId()
+                        request.userNotificationChannelId(),
+                        request.label()
                 )
         );
     }

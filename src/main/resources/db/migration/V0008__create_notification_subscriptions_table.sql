@@ -6,6 +6,7 @@ create table public.notification_subscriptions
     user_address_id              bigint      not null,
     user_notification_channel_id bigint      not null,
     enabled                      boolean     not null default true,
+    label                        varchar(255),
     created_at                   timestamptz not null default now(),
     updated_at                   timestamptz not null default now(),
 

@@ -11,6 +11,7 @@ import dev.vitalii.dtekmonitor.core.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -33,7 +34,7 @@ public class NotificationSubscriptionService {
     }
 
     @Transactional
-    public NotificationSubscription create(Long userId, Long userAddressId, Long userNotificationChannelId) {
+    public NotificationSubscription create(Long userId, Long userAddressId, Long userNotificationChannelId, String label) {
         userRepository.findById(userId)
                 .filter(u -> u.getDeactivatedAt() == null)
                 .orElseThrow(() -> new UserNotFoundException(userId));
@@ -55,6 +56,7 @@ public class NotificationSubscriptionService {
         entity.setUserAddress(userAddress);
         entity.setUserNotificationChannel(userNotificationChannel);
         entity.setEnabled(true);
+        entity.setLabel(StringUtils.hasText(label) ? label.strip() : null);
         entity.setCreatedAt(now);
         entity.setUpdatedAt(now);
 

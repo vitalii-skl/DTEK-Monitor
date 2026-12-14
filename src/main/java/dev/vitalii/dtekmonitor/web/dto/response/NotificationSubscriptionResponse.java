@@ -7,6 +7,7 @@ public record NotificationSubscriptionResponse(
         Long userAddressId,
         Long userNotificationChannelId,
         boolean enabled,
+        String label,
         Instant createdAt,
         Instant updatedAt
 ) {
