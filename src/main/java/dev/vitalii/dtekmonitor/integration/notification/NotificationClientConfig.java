@@ -13,12 +13,15 @@ public class NotificationClientConfig {
 
     @Bean("ntfyRestClient")
     public RestClient ntfyRestClient() {
+        return buildRestClient();
+    }
+
+    private static RestClient buildRestClient() {
         final HttpClient httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(5))
                 .build();
 
         final JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
-
         requestFactory.setReadTimeout(Duration.ofSeconds(10));
 
         return RestClient.builder()
