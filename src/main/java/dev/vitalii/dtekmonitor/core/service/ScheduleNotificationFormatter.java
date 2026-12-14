@@ -11,6 +11,9 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
+import static dev.vitalii.dtekmonitor.core.service.NotificationMessages.Key;
+import static dev.vitalii.dtekmonitor.core.service.NotificationMessages.Param;
+
 @RequiredArgsConstructor
 @Component
 public class ScheduleNotificationFormatter {
@@ -54,8 +57,8 @@ public class ScheduleNotificationFormatter {
         final boolean singleGroup = matchedByGroup.size() == 1;
         final String addressTitle = formatAddress(address);
         final String title = singleGroup
-                ? messages.render("schedule.title.single", locale, Map.of("address", addressTitle, "group", matchedByGroup.keySet().iterator().next()))
-                : messages.render("schedule.title.multiple", locale, Map.of("address", addressTitle));
+                ? messages.render(Key.SCHEDULE_TITLE_SINGLE, locale, Map.of(Param.ADDRESS, addressTitle, Param.GROUP, matchedByGroup.keySet().iterator().next()))
+                : messages.render(Key.SCHEDULE_TITLE_MULTIPLE, locale, Map.of(Param.ADDRESS, addressTitle));
 
         final List<String> sections = new ArrayList<>();
 
@@ -86,7 +89,7 @@ public class ScheduleNotificationFormatter {
             daySections.add(formatDaySection(date, groupDays.get(date), locale));
         }
 
-        final String header = messages.render("schedule.group.header", locale, Map.of("group", group));
+        final String header = messages.render(Key.SCHEDULE_GROUP_HEADER, locale, Map.of(Param.GROUP, group));
 
         return header + "\n" + String.join("\n", daySections);
     }
@@ -96,13 +99,13 @@ public class ScheduleNotificationFormatter {
             @Nullable Map<String, PowerStatus> hours,
             Locale locale) {
         final StringBuilder section = new StringBuilder(
-                messages.render("schedule.day.header", locale, Map.of("date", DATE_FORMATTER.format(date)))
+                messages.render(Key.SCHEDULE_DAY_HEADER, locale, Map.of(Param.DATE, DATE_FORMATTER.format(date)))
         );
 
         for (final String line : formatDayLines(hours, locale)) {
             section
                     .append("\n")
-                    .append(messages.render("schedule.day.line", locale, Map.of("line", line)));
+                    .append(messages.render(Key.SCHEDULE_DAY_LINE, locale, Map.of(Param.LINE, line)));
         }
 
         return section.toString();
@@ -110,7 +113,7 @@ public class ScheduleNotificationFormatter {
 
     private List<String> formatDayLines(@Nullable Map<String, PowerStatus> hours, Locale locale) {
         if (hours == null || hours.isEmpty()) {
-            return List.of(messages.render("schedule.day.unavailable", locale));
+            return List.of(messages.render(Key.SCHEDULE_DAY_UNAVAILABLE, locale));
         }
 
         final SlotState[] slots = new SlotState[SLOTS_PER_DAY];
@@ -150,7 +153,7 @@ public class ScheduleNotificationFormatter {
         final List<String> intervals = mergeSlots(slots, locale);
 
         if (intervals.isEmpty()) {
-            final String key = hasKnownStatus ? "schedule.day.no-outages" : "schedule.day.unavailable";
+            final Key key = hasKnownStatus ? Key.SCHEDULE_DAY_NO_OUTAGES : Key.SCHEDULE_DAY_UNAVAILABLE;
 
             return List.of(messages.render(key, locale));
         }
@@ -169,10 +172,10 @@ public class ScheduleNotificationFormatter {
 
             if (current != active) {
                 if (active != SlotState.NONE) {
-                    final String key = active == SlotState.POSSIBLE_OUTAGE
-                            ? "schedule.interval.possible"
-                            : "schedule.interval";
-                    intervals.add(messages.render(key, locale, Map.of("start", formatSlot(start), "end", formatSlot(i))));
+                    final Key key = active == SlotState.POSSIBLE_OUTAGE
+                            ? Key.SCHEDULE_INTERVAL_POSSIBLE
+                            : Key.SCHEDULE_INTERVAL;
+                    intervals.add(messages.render(key, locale, Map.of(Param.START, formatSlot(start), Param.END, formatSlot(i))));
                 }
                 active = current;
                 start = i;

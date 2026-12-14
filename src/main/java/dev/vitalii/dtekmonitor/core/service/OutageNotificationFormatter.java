@@ -13,6 +13,9 @@ import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
+import static dev.vitalii.dtekmonitor.core.service.NotificationMessages.Key;
+import static dev.vitalii.dtekmonitor.core.service.NotificationMessages.Param;
+
 @RequiredArgsConstructor
 @Component
 public class OutageNotificationFormatter {
@@ -29,22 +32,22 @@ public class OutageNotificationFormatter {
     }
 
     public NotificationPayload format(UserAddress address, OutageChange change, Locale locale) {
-        final Map<String, String> titleValues = Map.of("address", ScheduleNotificationFormatter.formatAddress(address));
+        final Map<Param, String> titleValues = Map.of(Param.ADDRESS, ScheduleNotificationFormatter.formatAddress(address));
 
         return switch (change.kind()) {
             case DETECTED -> new NotificationPayload(
-                    messages.render("outage.detected.title", locale, titleValues),
+                    messages.render(Key.OUTAGE_DETECTED_TITLE, locale, titleValues),
                     formatActiveBody(change, locale),
                     OUTAGE_PRIORITY
             );
             case UPDATED -> new NotificationPayload(
-                    messages.render("outage.updated.title", locale, titleValues),
+                    messages.render(Key.OUTAGE_UPDATED_TITLE, locale, titleValues),
                     formatActiveBody(change, locale),
                     OUTAGE_PRIORITY
             );
             case CLEARED -> new NotificationPayload(
-                    messages.render("outage.cleared.title", locale, titleValues),
-                    messages.render("outage.cleared.body", locale),
+                    messages.render(Key.OUTAGE_CLEARED_TITLE, locale, titleValues),
+                    messages.render(Key.OUTAGE_CLEARED_BODY, locale),
                     CLEARED_PRIORITY
             );
         };
@@ -64,7 +67,7 @@ public class OutageNotificationFormatter {
         }
 
         if (current.startedAt() != null) {
-            lines.add(messages.render("outage.started", locale, Map.of("time", formatInstant(current.startedAt()))));
+            lines.add(messages.render(Key.OUTAGE_STARTED, locale, Map.of(Param.TIME, formatInstant(current.startedAt()))));
         }
 
         final String estimatedEndLine = formatEstimatedEnd(change, current, locale);
@@ -81,9 +84,9 @@ public class OutageNotificationFormatter {
     }
 
     private String fallbackActiveBody(OutageChange.Kind kind, Locale locale) {
-        final String key = kind == OutageChange.Kind.UPDATED
-                ? "outage.updated.fallback"
-                : "outage.detected.fallback";
+        final Key key = kind == OutageChange.Kind.UPDATED
+                ? Key.OUTAGE_UPDATED_FALLBACK
+                : Key.OUTAGE_DETECTED_FALLBACK;
 
         return messages.render(key, locale);
     }
@@ -94,7 +97,7 @@ public class OutageNotificationFormatter {
 
         if (change.kind() != OutageChange.Kind.UPDATED) {
             return currentEnd != null
-                    ? messages.render("outage.estimated-end", locale, Map.of("current", formatInstant(currentEnd)))
+                    ? messages.render(Key.OUTAGE_ESTIMATED_END, locale, Map.of(Param.CURRENT, formatInstant(currentEnd)))
                     : null;
         }
 
@@ -102,23 +105,23 @@ public class OutageNotificationFormatter {
 
         if (Objects.equals(previousEnd, currentEnd)) {
             return currentEnd != null
-                    ? messages.render("outage.estimated-end", locale, Map.of("current", formatInstant(currentEnd)))
+                    ? messages.render(Key.OUTAGE_ESTIMATED_END, locale, Map.of(Param.CURRENT, formatInstant(currentEnd)))
                     : null;
         }
 
         if (currentEnd != null && previousEnd != null) {
             return messages.render(
-                    "outage.estimated-end.changed",
+                    Key.OUTAGE_ESTIMATED_END_CHANGED,
                     locale,
-                    Map.of("current", formatInstant(currentEnd), "previous", formatInstant(previousEnd))
+                    Map.of(Param.CURRENT, formatInstant(currentEnd), Param.PREVIOUS, formatInstant(previousEnd))
             );
         }
 
         if (currentEnd != null) {
-            return messages.render("outage.estimated-end", locale, Map.of("current", formatInstant(currentEnd)));
+            return messages.render(Key.OUTAGE_ESTIMATED_END, locale, Map.of(Param.CURRENT, formatInstant(currentEnd)));
         }
 
-        return messages.render("outage.estimated-end.unknown", locale, Map.of("previous", formatInstant(previousEnd)));
+        return messages.render(Key.OUTAGE_ESTIMATED_END_UNKNOWN, locale, Map.of(Param.PREVIOUS, formatInstant(previousEnd)));
     }
 
     private static String formatInstant(Instant instant) {
