@@ -24,8 +24,8 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: false
     validate-migration-naming: true
-    table: schema_history
-    default-schema: flyway
+    table: x_schema_history
+    default-schema: public
   config:
     import: optional:file:.env[.properties]
 
@@ -55,6 +55,10 @@ playwright:
       attribute: content
 
 dtek:
+  bootstrap:
+    admin:
+      email: ${ADMIN_EMAIL:}
+      password: ${ADMIN_PASSWORD:}
   notifications:
     delivery:
       enabled: true
