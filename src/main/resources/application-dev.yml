@@ -1,0 +1,11 @@
+spring:
+  config:
+    import: optional:file:.env.dev[.properties]
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:local-dev-only-secret-key-at-least-32-chars-long}
+    ttl: P7D
+  refresh-token:
+    cookie:
+      secure: false
