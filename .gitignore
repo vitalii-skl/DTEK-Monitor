@@ -1,6 +1,7 @@
 /http/http-client.private.env.json
 .idea/httpRequests/
-.env
+.env*
+!.env.example
 TODO.md
 target/
 .mvn/wrapper/maven-wrapper.jar
