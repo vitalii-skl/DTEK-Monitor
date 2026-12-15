@@ -1,0 +1,126 @@
+
+### 1. Register
+POST {{host}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### 2. Login and capture JWT
+POST {{host}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+> {%
+    client.test("Login succeeded", () => {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+    client.global.set("access_token", response.body.accessToken);
+ %}
+
+### 3. Find street ID by its name and capture street ID
+GET {{host}}/api/v1/outages/streets?query={{street_name}}
+Authorization: Bearer {{access_token}}
+
+> {%
+    client.test("Query succeeded", () => {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+        client.assert(response.body.elements.length > 0, "No street found for query");
+    });
+    client.global.set("street_id", response.body.elements[0].id);
+ %}
+
+### 4. Create address and capture UserAddress ID
+POST {{host}}/api/v1/addresses
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "streetId": {{street_id}},
+  "building": "{{building}}"
+}
+
+> {%
+    client.test("Creation succeeded", () => {
+        client.assert(response.status === 201, "Expected 201, got " + response.status);
+    });
+    client.global.set("user_address_id", response.body.id);
+ %}
+
+### 5. Create ntfy user notification channel and capture its ID
+POST {{host}}/api/v1/user-notification-channels
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "config": {
+    "type": "NTFY",
+    "topicUrl": "{{ntfy_topic_url}}"
+  }
+}
+
+> {%
+    client.test("Creation succeeded", () => {
+        client.assert(response.status === 201, "Expected 201, got " + response.status);
+    });
+    client.global.set("ntfy_user_notification_channel_id", response.body.id);
+%}
+
+### 6. Create Telegram user notification channel and capture its ID
+POST {{host}}/api/v1/user-notification-channels
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "config": {
+    "type": "TELEGRAM",
+    "chatId": "{{telegram_chat_id}}"
+  }
+}
+
+> {%
+    client.test("Creation succeeded", () => {
+        client.assert(response.status === 201, "Expected 201, got " + response.status);
+    });
+    client.global.set("telegram_user_notification_channel_id", response.body.id);
+%}
+
+### 7. Notification subscription via ntfy to user-address
+POST {{host}}/api/v1/notification-subscriptions
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "userAddressId": {{user_address_id}},
+  "userNotificationChannelId": {{ntfy_user_notification_channel_id}},
+  "label": "{{ntfy_subscription_label}}"
+}
+
+> {%
+    client.test("Subscription creation succeeded", () => {
+        client.assert(response.status === 201, "Expected 201, got " + response.status);
+    });
+%}
+
+### 8. Notification subscription via Telegram to user-address
+POST {{host}}/api/v1/notification-subscriptions
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "userAddressId": {{user_address_id}},
+  "userNotificationChannelId": {{telegram_user_notification_channel_id}},
+  "label": "{{telegram_subscription_label}}"
+}
+
+> {%
+    client.test("Subscription creation succeeded", () => {
+        client.assert(response.status === 201, "Expected 201, got " + response.status);
+    });
+%}
