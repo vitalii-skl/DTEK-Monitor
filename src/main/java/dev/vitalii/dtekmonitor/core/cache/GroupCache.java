@@ -1,22 +1,32 @@
 package dev.vitalii.dtekmonitor.core.cache;
 
+import dev.vitalii.dtekmonitor.core.config.RedisCacheConfig;
 import dev.vitalii.dtekmonitor.core.model.OutageGroup;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-import java.util.concurrent.atomic.AtomicReference;
 
 @Component
 public class GroupCache {
 
-    private final AtomicReference<List<OutageGroup>> groups = new AtomicReference<>(List.of());
-
-
-    public void set(List<OutageGroup> groups) {
-        this.groups.set(List.copyOf(groups));
+    @CachePut(
+            cacheNames = RedisCacheConfig.GROUPS_CACHE,
+            key = "'all'"
+    )
+    public List<OutageGroup> set(List<OutageGroup> groups) {
+        return groups != null
+                ? List.copyOf(groups)
+                : List.of();
     }
 
+    @Cacheable(
+            cacheNames = RedisCacheConfig.GROUPS_CACHE,
+            key = "'all'",
+            unless = "#result.isEmpty()"
+    )
     public List<OutageGroup> get() {
-        return groups.get();
+        return List.of();
     }
 }

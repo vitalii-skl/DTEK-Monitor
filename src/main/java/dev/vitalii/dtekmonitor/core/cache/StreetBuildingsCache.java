@@ -1,31 +1,33 @@
 package dev.vitalii.dtekmonitor.core.cache;
 
+import dev.vitalii.dtekmonitor.core.config.RedisCacheConfig;
 import dev.vitalii.dtekmonitor.core.model.StreetBuildings;
+import org.jspecify.annotations.Nullable;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
 
 @Component
 public class StreetBuildingsCache {
 
-    private final ConcurrentMap<Long, StreetBuildings> cache = new ConcurrentHashMap<>();
-
-
-    public Optional<StreetBuildings> get(Long streetId) {
-        if (streetId == null) {
-            return Optional.empty();
-        }
-
-        return Optional.ofNullable(cache.get(streetId));
+    @Cacheable(
+            cacheNames = RedisCacheConfig.STREET_BUILDINGS_CACHE,
+            key = "#streetId",
+            condition = "#streetId != null"
+    )
+    public Optional<StreetBuildings> get(@Nullable Long streetId) {
+        return Optional.empty();
     }
 
-    public void put(Long streetId, StreetBuildings streetBuildings) {
-        if (streetId != null
-                && streetBuildings != null) {
-            cache.put(streetId, streetBuildings);
-        }
+    @Nullable
+    @CachePut(
+            cacheNames = RedisCacheConfig.STREET_BUILDINGS_CACHE,
+            key = "#streetId",
+            condition = "#streetId != null && #streetBuildings != null"
+    )
+    public StreetBuildings put(@Nullable Long streetId, @Nullable StreetBuildings streetBuildings) {
+        return streetBuildings;
     }
-
 }
