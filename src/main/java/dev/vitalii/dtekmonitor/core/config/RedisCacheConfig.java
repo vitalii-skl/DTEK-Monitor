@@ -31,7 +31,7 @@ public class RedisCacheConfig {
             ObjectMapper objectMapper) {
 
         final RedisCacheConfiguration defaults = RedisCacheConfiguration.defaultCacheConfig()
-                .prefixCacheNameWith("dtek:cache:")
+                .computePrefixWith(cacheName -> "dtek:cache:" + cacheName + ":")
                 .disableCachingNullValues()
                 .serializeKeysWith(SerializationPair.fromSerializer(new StringRedisSerializer()));
 
