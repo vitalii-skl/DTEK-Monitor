@@ -39,6 +39,7 @@ public class RedisCacheConfig {
                 .constructCollectionType(List.class, OutageGroup.class);
 
         final RedisCacheConfiguration groupsConfig = defaults
+                .entryTtl(Duration.ofHours(12))
                 .serializeValuesWith(
                         SerializationPair.fromSerializer(
                                 new JacksonJsonRedisSerializer<>(objectMapper, groupType)
