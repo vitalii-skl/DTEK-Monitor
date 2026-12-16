@@ -15,7 +15,8 @@ public class StreetBuildingsCache {
     @Cacheable(
             cacheNames = RedisCacheConfig.STREET_BUILDINGS_CACHE,
             key = "#streetId",
-            condition = "#streetId != null"
+            condition = "#streetId != null",
+            unless = "#result == null"
     )
     public Optional<StreetBuildings> get(@Nullable Long streetId) {
         return Optional.empty();
