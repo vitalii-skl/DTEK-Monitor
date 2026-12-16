@@ -40,9 +40,9 @@ public class ScheduleSyncService {
                 return;
             }
 
-            final Optional<Schedule> previous = scheduleCache.getActiveSchedule();
-
             if (scheduleCache.isNewer(schedule)) {
+                final Optional<Schedule> previous = scheduleCache.getActiveSchedule();
+
                 scheduleSnapshotService.saveSnapshot(
                         new ScheduleSnapshot(schedule.publishedAt(), schedule.days()),
                         previous.orElse(null),
