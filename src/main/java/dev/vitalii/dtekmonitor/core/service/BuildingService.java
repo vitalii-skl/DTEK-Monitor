@@ -71,18 +71,14 @@ public class BuildingService {
         final Optional<StreetActiveOutages> previous = streetActiveOutagesCache.get(street.getId());
         final StreetData fetched = fetch(street);
 
-        cacheBuildings(street.getId(), fetched.buildings());
+        streetBuildingsCache.put(street.getId(), fetched.buildings());
 
         if (previous.isPresent()
-                && fetched.activeOutages() != null
-                && fetched.activeOutages().reportedAt() != null) {
+                && isCacheable(fetched.activeOutages())) {
             outageNotificationService.enqueueOutageChanges(street.getId(), previous.get(), fetched.activeOutages());
         }
 
-        if (fetched.activeOutages() != null
-                && fetched.activeOutages().reportedAt() != null) {
-            streetActiveOutagesCache.put(street.getId(), fetched.activeOutages());
-        }
+        cacheActiveOutages(street.getId(), fetched.activeOutages());
     }
 
     public void evictUnmonitoredOutages(Set<Long> monitoredStreetIds) {
@@ -92,11 +88,8 @@ public class BuildingService {
     private StreetData fetchAndCache(Street street) {
         final StreetData fetched = fetch(street);
 
-        cacheBuildings(street.getId(), fetched.buildings());
-
-        if (fetched.activeOutages() != null) {
-            streetActiveOutagesCache.put(street.getId(), fetched.activeOutages());
-        }
+        streetBuildingsCache.put(street.getId(), fetched.buildings());
+        cacheActiveOutages(street.getId(), fetched.activeOutages());
 
         return fetched;
     }
@@ -114,10 +107,15 @@ public class BuildingService {
         return new StreetData(streetBuildings, activeOutages);
     }
 
-    private void cacheBuildings(Long streetId, StreetBuildings streetBuildings) {
-        if (shouldCache(streetBuildings)) {
-            streetBuildingsCache.put(streetId, streetBuildings);
+    private void cacheActiveOutages(Long streetId, StreetActiveOutages activeOutages) {
+        if (isCacheable(activeOutages)) {
+            streetActiveOutagesCache.put(streetId, activeOutages);
         }
+    }
+
+    private static boolean isCacheable(StreetActiveOutages activeOutages) {
+        return activeOutages != null
+                && activeOutages.reportedAt() != null;
     }
 
     private static void validateResponse(HomeNumResponse response, String streetName) {
@@ -132,12 +130,6 @@ public class BuildingService {
                     "Unexpected empty or failed DTEK response for street: " + streetName
             );
         }
-    }
-
-    private boolean shouldCache(StreetBuildings streetBuildings) {
-        return streetBuildings != null
-                && streetBuildings.buildings() != null
-                && !streetBuildings.buildings().isEmpty();
     }
 
     private record StreetData(

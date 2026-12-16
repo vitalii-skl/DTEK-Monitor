@@ -1,7 +1,6 @@
 package dev.vitalii.dtekmonitor.core.config;
 
 import dev.vitalii.dtekmonitor.core.model.OutageGroup;
-import dev.vitalii.dtekmonitor.core.model.StreetBuildings;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,7 +21,6 @@ import java.util.List;
 public class RedisCacheConfig {
 
     public static final String GROUPS_CACHE = "groups";
-    public static final String STREET_BUILDINGS_CACHE = "street-buildings";
 
 
     @Bean
@@ -46,18 +44,9 @@ public class RedisCacheConfig {
                         )
                 );
 
-        final RedisCacheConfiguration streetBuildingsConfig = defaults
-                .entryTtl(Duration.ofHours(24))
-                .serializeValuesWith(
-                        SerializationPair.fromSerializer(
-                                new JacksonJsonRedisSerializer<>(objectMapper, StreetBuildings.class)
-                        )
-                );
-
         return RedisCacheManager.builder(connectionFactory)
                 .cacheDefaults(defaults)
                 .withCacheConfiguration(GROUPS_CACHE, groupsConfig)
-                .withCacheConfiguration(STREET_BUILDINGS_CACHE, streetBuildingsConfig)
                 .build();
     }
 }
