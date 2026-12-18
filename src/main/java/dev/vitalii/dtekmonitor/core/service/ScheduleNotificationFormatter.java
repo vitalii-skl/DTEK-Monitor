@@ -3,6 +3,7 @@ package dev.vitalii.dtekmonitor.core.service;
 import dev.vitalii.dtekmonitor.core.entity.NotificationPayload;
 import dev.vitalii.dtekmonitor.core.entity.UserAddress;
 import dev.vitalii.dtekmonitor.core.enums.PowerStatus;
+import dev.vitalii.dtekmonitor.core.util.OutageIntervalCalculator;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
@@ -19,8 +20,6 @@ import static dev.vitalii.dtekmonitor.core.service.NotificationMessages.Param;
 public class ScheduleNotificationFormatter {
 
     private static final int DEFAULT_PRIORITY = 3;
-    private static final int HOURS_PER_DAY = 24;
-    private static final int SLOTS_PER_DAY = HOURS_PER_DAY * 2;
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
     private final NotificationMessages messages;
@@ -112,83 +111,28 @@ public class ScheduleNotificationFormatter {
     }
 
     private List<String> formatDayLines(@Nullable Map<String, PowerStatus> hours, Locale locale) {
-        if (hours == null || hours.isEmpty()) {
-            return List.of(messages.render(Key.SCHEDULE_DAY_UNAVAILABLE, locale));
-        }
+        final OutageIntervalCalculator.Summary summary = OutageIntervalCalculator.calculate(hours);
 
-        final SlotState[] slots = new SlotState[SLOTS_PER_DAY];
-        Arrays.fill(slots, SlotState.NONE);
-        boolean hasKnownStatus = false;
-
-        for (int hour = 0; hour < HOURS_PER_DAY; hour++) {
-            final String key = String.format("%02d:00", hour);
-            final PowerStatus rawStatus = hours.get(key);
-            final PowerStatus status = rawStatus != null ? rawStatus : PowerStatus.UNKNOWN;
-
-            if (status != PowerStatus.UNKNOWN) {
-                hasKnownStatus = true;
-            }
-
-            final int firstHalf = hour * 2;
-            final int secondHalf = firstHalf + 1;
-
-            switch (status) {
-                case OUTAGE -> {
-                    slots[firstHalf] = SlotState.OUTAGE;
-                    slots[secondHalf] = SlotState.OUTAGE;
-                }
-                case OUTAGE_FIRST_HALF -> slots[firstHalf] = SlotState.OUTAGE;
-                case OUTAGE_SECOND_HALF -> slots[secondHalf] = SlotState.OUTAGE;
-                case POSSIBLE_OUTAGE -> {
-                    slots[firstHalf] = SlotState.POSSIBLE_OUTAGE;
-                    slots[secondHalf] = SlotState.POSSIBLE_OUTAGE;
-                }
-                case POSSIBLE_OUTAGE_FIRST_HALF -> slots[firstHalf] = SlotState.POSSIBLE_OUTAGE;
-                case POSSIBLE_OUTAGE_SECOND_HALF -> slots[secondHalf] = SlotState.POSSIBLE_OUTAGE;
-                case AVAILABLE, UNKNOWN -> {
-                }
-            }
-        }
-
-        final List<String> intervals = mergeSlots(slots, locale);
-
-        if (intervals.isEmpty()) {
-            final Key key = hasKnownStatus ? Key.SCHEDULE_DAY_NO_OUTAGES : Key.SCHEDULE_DAY_UNAVAILABLE;
+        if (summary.intervals().isEmpty()) {
+            final Key key = summary.hasKnownStatus()
+                    ? Key.SCHEDULE_DAY_NO_OUTAGES
+                    : Key.SCHEDULE_DAY_UNAVAILABLE;
 
             return List.of(messages.render(key, locale));
         }
 
-        return intervals;
+        return summary.intervals()
+                .stream()
+                .map(interval -> formatInterval(interval, locale))
+                .toList();
     }
 
-    private List<String> mergeSlots(SlotState[] slots, Locale locale) {
-        final List<String> intervals = new ArrayList<>();
+    private String formatInterval(OutageIntervalCalculator.Interval interval, Locale locale) {
+        final Key key = interval.type() == OutageIntervalCalculator.IntervalType.POSSIBLE_OUTAGE
+                ? Key.SCHEDULE_INTERVAL_POSSIBLE
+                : Key.SCHEDULE_INTERVAL;
 
-        SlotState active = SlotState.NONE;
-        int start = 0;
-
-        for (int i = 0; i <= slots.length; i++) {
-            final SlotState current = i < slots.length ? slots[i] : SlotState.NONE;
-
-            if (current != active) {
-                if (active != SlotState.NONE) {
-                    final Key key = active == SlotState.POSSIBLE_OUTAGE
-                            ? Key.SCHEDULE_INTERVAL_POSSIBLE
-                            : Key.SCHEDULE_INTERVAL;
-                    intervals.add(messages.render(key, locale, Map.of(Param.START, formatSlot(start), Param.END, formatSlot(i))));
-                }
-                active = current;
-                start = i;
-            }
-        }
-
-        return intervals;
-    }
-
-    private static String formatSlot(int slotIndex) {
-        final int totalMinutes = slotIndex * 30;
-
-        return String.format("%02d:%02d", totalMinutes / 60, totalMinutes % 60);
+        return messages.render(key, locale, Map.of(Param.START, interval.start(), Param.END, interval.end()));
     }
 
     static String formatAddress(UserAddress address) {
@@ -199,11 +143,5 @@ public class ScheduleNotificationFormatter {
         }
 
         return streetLine;
-    }
-
-    private enum SlotState {
-        NONE,
-        OUTAGE,
-        POSSIBLE_OUTAGE,
     }
 }
