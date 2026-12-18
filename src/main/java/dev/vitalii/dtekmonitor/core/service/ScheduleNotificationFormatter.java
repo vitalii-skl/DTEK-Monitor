@@ -1,6 +1,7 @@
 package dev.vitalii.dtekmonitor.core.service;
 
 import dev.vitalii.dtekmonitor.core.entity.NotificationPayload;
+import dev.vitalii.dtekmonitor.core.entity.NotificationPayload.ScheduleData;
 import dev.vitalii.dtekmonitor.core.entity.UserAddress;
 import dev.vitalii.dtekmonitor.core.enums.PowerStatus;
 import dev.vitalii.dtekmonitor.core.util.OutageIntervalCalculator;
@@ -8,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -28,14 +30,16 @@ public class ScheduleNotificationFormatter {
     @Nullable
     public NotificationPayload format(
             UserAddress address,
+            Instant publishedAt,
             Map<String, Set<LocalDate>> changedByGroup,
             Map<String, Map<LocalDate, Map<String, PowerStatus>>> incomingByGroup) {
-        return format(address, changedByGroup, incomingByGroup, messages.defaultLocale());
+        return format(address, publishedAt, changedByGroup, incomingByGroup, messages.defaultLocale());
     }
 
     @Nullable
     public NotificationPayload format(
             UserAddress address,
+            Instant publishedAt,
             Map<String, Set<LocalDate>> changedByGroup,
             Map<String, Map<LocalDate, Map<String, PowerStatus>>> incomingByGroup,
             Locale locale) {
@@ -74,7 +78,36 @@ public class ScheduleNotificationFormatter {
             }
         }
 
-        return new NotificationPayload(title, String.join("\n\n", sections), DEFAULT_PRIORITY);
+        final ScheduleData card = singleGroup
+                ? buildScheduleCard(publishedAt, matchedByGroup.entrySet().iterator().next(), incomingByGroup, locale)
+                : null;
+
+        return new NotificationPayload(title, String.join("\n\n", sections), DEFAULT_PRIORITY, card);
+    }
+
+    @Nullable
+    private static ScheduleData buildScheduleCard(
+            Instant publishedAt,
+            Map.Entry<String, Set<LocalDate>> groupEntry,
+            Map<String, Map<LocalDate, Map<String, PowerStatus>>> incomingByGroup,
+            Locale locale) {
+        final String group = groupEntry.getKey();
+        final Map<LocalDate, Map<String, PowerStatus>> groupDays = incomingByGroup.getOrDefault(group, Map.of());
+
+        for (LocalDate date : groupEntry.getValue()) {
+            final Map<String, PowerStatus> hours = groupDays.get(date);
+            if (hours != null && !hours.isEmpty()) {
+                return new ScheduleData(
+                        publishedAt,
+                        date,
+                        group,
+                        locale.toLanguageTag(),
+                        hours
+                );
+            }
+        }
+
+        return null;
     }
 
     private String formatGroupSection(

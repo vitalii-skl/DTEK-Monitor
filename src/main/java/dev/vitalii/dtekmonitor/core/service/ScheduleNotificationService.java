@@ -66,6 +66,7 @@ public class ScheduleNotificationService {
         for (NotificationSubscription subscription : subscriptions) {
             final NotificationPayload payload = scheduleNotificationFormatter.format(
                     subscription.getUserAddress(),
+                    incoming.publishedAt(),
                     changedByGroup,
                     incomingByGroup
             );
