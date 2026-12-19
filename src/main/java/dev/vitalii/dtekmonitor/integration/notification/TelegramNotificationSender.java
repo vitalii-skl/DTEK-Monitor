@@ -8,8 +8,7 @@ import dev.vitalii.dtekmonitor.core.config.TelegramNotificationProperties;
 import dev.vitalii.dtekmonitor.core.entity.NotificationChannelConfig;
 import dev.vitalii.dtekmonitor.core.entity.NotificationPayload;
 import dev.vitalii.dtekmonitor.core.entity.NotificationPayload.ScheduleData;
-import dev.vitalii.dtekmonitor.core.model.Day;
-import dev.vitalii.dtekmonitor.integration.notification.telegram.image.ScheduleImageRenderer;
+import dev.vitalii.dtekmonitor.integration.notification.image.ScheduleImageService;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.io.ByteArrayResource;
@@ -24,7 +23,6 @@ import org.springframework.web.client.RestClientException;
 
 import java.net.URI;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -38,18 +36,18 @@ public class TelegramNotificationSender {
     private final RestClient restClient;
     private final TelegramNotificationProperties properties;
     private final TelegramScheduleImageCache imageCache;
-    private final ScheduleImageRenderer imageRenderer;
+    private final ScheduleImageService scheduleImageService;
 
 
     public TelegramNotificationSender(
             @Qualifier("telegramRestClient") RestClient restClient,
             TelegramNotificationProperties properties,
             TelegramScheduleImageCache imageCache,
-            ScheduleImageRenderer imageRenderer) {
+            ScheduleImageService scheduleImageService) {
         this.restClient = restClient;
         this.properties = properties;
         this.imageCache = imageCache;
-        this.imageRenderer = imageRenderer;
+        this.scheduleImageService = scheduleImageService;
     }
 
     public void send(NotificationChannelConfig.Telegram config, NotificationPayload payload) {
@@ -164,13 +162,15 @@ public class TelegramNotificationSender {
             builder.part("parse_mode", PARSE_MODE_HTML);
         }
 
+        final ScheduleImageService.RenderedImage image = scheduleImageService.getOrRender(scheduleData);
+
         builder
                 .part(
                         "photo",
-                        new ByteArrayResource(renderCard(scheduleData)),
+                        new ByteArrayResource(image.bytes()),
                         MediaType.IMAGE_PNG
                 )
-                .filename(filenameFor(scheduleData));
+                .filename(image.filename());
 
         final TelegramMessageResponse response = executeTelegramCall(
                 botToken,
@@ -228,24 +228,8 @@ public class TelegramNotificationSender {
         }
     }
 
-    private byte[] renderCard(ScheduleData scheduleData) {
-        final Day.Group group = new Day.Group(scheduleData.group(), scheduleData.hours());
-        final Day day = new Day(scheduleData.date(), List.of(group));
-
-        return imageRenderer.renderDayCard(
-                day,
-                group,
-                scheduleData.publishedAt(),
-                Locale.forLanguageTag(scheduleData.locale())
-        );
-    }
-
     private URI methodUri(String botToken, String method) {
         return URI.create(properties.baseUrl() + "/bot" + botToken + "/" + method);
-    }
-
-    private static String filenameFor(ScheduleData scheduleData) {
-        return "schedule_" + scheduleData.group() + "_" + scheduleData.date() + ".png";
     }
 
     private static Optional<String> extractLargestFileId(@Nullable TelegramMessage message) {

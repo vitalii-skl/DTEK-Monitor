@@ -1,4 +1,4 @@
-package dev.vitalii.dtekmonitor.integration.notification.telegram.image;
+package dev.vitalii.dtekmonitor.integration.notification.image;
 
 import dev.vitalii.dtekmonitor.core.enums.PowerStatus;
 import dev.vitalii.dtekmonitor.core.model.Day;
