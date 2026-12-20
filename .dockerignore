@@ -1,0 +1,7 @@
+.git
+.idea
+.env*
+target/
+*.iml
+compose*.yml
+Dockerfile
