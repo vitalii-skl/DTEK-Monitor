@@ -84,7 +84,9 @@ public class NotificationMessages {
         SCHEDULE_INTERVAL("schedule.interval"),
         SCHEDULE_INTERVAL_POSSIBLE("schedule.interval.possible"),
         SCHEDULE_DAY_NO_OUTAGES("schedule.day.no-outages"),
-        SCHEDULE_DAY_UNAVAILABLE("schedule.day.unavailable");
+        SCHEDULE_DAY_UNAVAILABLE("schedule.day.unavailable"),
+        SCHEDULE_PUBLISHED_TITLE_SINGLE("schedule.published.title.single"),
+        SCHEDULE_PUBLISHED_TITLE_MULTIPLE("schedule.published.title.multiple");
 
         private final String value;
 

@@ -4,6 +4,7 @@ import dev.vitalii.dtekmonitor.core.entity.NotificationPayload;
 import dev.vitalii.dtekmonitor.core.entity.NotificationPayload.ScheduleData;
 import dev.vitalii.dtekmonitor.core.entity.UserAddress;
 import dev.vitalii.dtekmonitor.core.enums.PowerStatus;
+import dev.vitalii.dtekmonitor.core.model.NotificationEventType;
 import dev.vitalii.dtekmonitor.core.util.OutageIntervalCalculator;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
@@ -31,15 +32,17 @@ public class ScheduleNotificationFormatter {
     public NotificationPayload format(
             UserAddress address,
             Instant publishedAt,
+            NotificationEventType eventType,
             Map<String, Set<LocalDate>> changedByGroup,
             Map<String, Map<LocalDate, Map<String, PowerStatus>>> incomingByGroup) {
-        return format(address, publishedAt, changedByGroup, incomingByGroup, messages.defaultLocale());
+        return format(address, publishedAt, eventType, changedByGroup, incomingByGroup, messages.defaultLocale());
     }
 
     @Nullable
     public NotificationPayload format(
             UserAddress address,
             Instant publishedAt,
+            NotificationEventType eventType,
             Map<String, Set<LocalDate>> changedByGroup,
             Map<String, Map<LocalDate, Map<String, PowerStatus>>> incomingByGroup,
             Locale locale) {
@@ -59,9 +62,11 @@ public class ScheduleNotificationFormatter {
 
         final boolean singleGroup = matchedByGroup.size() == 1;
         final String addressTitle = formatAddress(address);
-        final String title = singleGroup
-                ? messages.render(Key.SCHEDULE_TITLE_SINGLE, locale, Map.of(Param.ADDRESS, addressTitle, Param.GROUP, matchedByGroup.keySet().iterator().next()))
-                : messages.render(Key.SCHEDULE_TITLE_MULTIPLE, locale, Map.of(Param.ADDRESS, addressTitle));
+        final Key titleKey = resolveTitleKey(eventType, singleGroup);
+        final Map<Param, String> titleParams = singleGroup
+                ? Map.of(Param.ADDRESS, addressTitle, Param.GROUP, matchedByGroup.keySet().iterator().next())
+                : Map.of(Param.ADDRESS, addressTitle);
+        final String title = messages.render(titleKey, locale, titleParams);
 
         final List<String> sections = new ArrayList<>();
 
@@ -83,6 +88,17 @@ public class ScheduleNotificationFormatter {
                 : null;
 
         return new NotificationPayload(title, String.join("\n\n", sections), DEFAULT_PRIORITY, card);
+    }
+
+    private static Key resolveTitleKey(NotificationEventType eventType, boolean singleGroup) {
+        if (eventType == NotificationEventType.SCHEDULE_PUBLISHED) {
+            return singleGroup
+                    ? Key.SCHEDULE_PUBLISHED_TITLE_SINGLE
+                    : Key.SCHEDULE_PUBLISHED_TITLE_MULTIPLE;
+        }
+        return singleGroup
+                ? Key.SCHEDULE_TITLE_SINGLE
+                : Key.SCHEDULE_TITLE_MULTIPLE;
     }
 
     @Nullable

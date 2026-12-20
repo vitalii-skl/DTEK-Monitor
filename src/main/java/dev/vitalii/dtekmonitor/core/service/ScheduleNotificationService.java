@@ -15,9 +15,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 @Log4j2
 @RequiredArgsConstructor
@@ -35,7 +33,7 @@ public class ScheduleNotificationService {
 
     @Transactional
     public void enqueueScheduleChanged(Schedule previous, Schedule incoming) {
-        final Map<String, Set<LocalDate>> changedByGroup = scheduleChangeDetector
+        final Map<String, Map<LocalDate, NotificationEventType>> changedByGroup = scheduleChangeDetector
                 .findChangedDatesByGroup(previous, incoming);
 
         if (changedByGroup.isEmpty()) {
@@ -59,36 +57,78 @@ public class ScheduleNotificationService {
         final Map<String, Map<LocalDate, Map<String, PowerStatus>>> incomingByGroup =
                 ScheduleChangeDetector.indexByGroup(incoming);
 
-        final String dedupKey = incoming.publishedAt().toString();
         final Instant expiresAt = clock.instant().plus(NOTIFICATION_TTL);
         int enqueued = 0;
 
         for (NotificationSubscription subscription : subscriptions) {
-            final NotificationPayload payload = scheduleNotificationFormatter.format(
-                    subscription.getUserAddress(),
-                    incoming.publishedAt(),
-                    changedByGroup,
-                    incomingByGroup
-            );
+            final Map<LocalDate, Map<String, NotificationEventType>> changesByDate = groupChangesByDate(subscription.getUserAddress().getGroups(), changedByGroup);
 
-            if (payload == null) {
-                continue;
+            for (Map.Entry<LocalDate, Map<String, NotificationEventType>> dateEntry : changesByDate.entrySet()) {
+                final LocalDate date = dateEntry.getKey();
+                final Map<String, NotificationEventType> groupChanges = dateEntry.getValue();
+                final NotificationEventType eventType = resolveEventType(groupChanges);
+
+                final Map<String, Set<LocalDate>> singleDateByGroup = new LinkedHashMap<>();
+                for (String group : groupChanges.keySet()) {
+                    singleDateByGroup.put(group, Set.of(date));
+                }
+
+                final NotificationPayload payload = scheduleNotificationFormatter.format(
+                        subscription.getUserAddress(),
+                        incoming.publishedAt(),
+                        eventType,
+                        singleDateByGroup,
+                        incomingByGroup
+                );
+
+                if (payload == null) {
+                    continue;
+                }
+
+                final String dedupKey = incoming.publishedAt() + ":" + date;
+
+                notificationDeliveryService.enqueue(
+                        subscription.getId(),
+                        eventType,
+                        dedupKey,
+                        payload,
+                        expiresAt
+                );
+
+                enqueued++;
             }
-
-            notificationDeliveryService.enqueue(
-                    subscription.getId(),
-                    NotificationEventType.SCHEDULE_CHANGED,
-                    dedupKey,
-                    payload,
-                    expiresAt
-            );
-
-            enqueued++;
         }
 
         log.info(
-                "Enqueued schedule change notifications: publishedAt={}, changedGroups={}, subscriptions={}",
-                incoming.publishedAt(), changedByGroup.keySet(), enqueued
+                "Enqueued schedule notifications: publishedAt={}, changedGroups={}, subscriptions={}, notifications={}",
+                incoming.publishedAt(), changedByGroup.keySet(), subscriptions.size(), enqueued
         );
+    }
+
+    private static Map<LocalDate, Map<String, NotificationEventType>> groupChangesByDate(
+            Iterable<String> addressGroups,
+            Map<String, Map<LocalDate, NotificationEventType>> changesByGroup) {
+        final Map<LocalDate, Map<String, NotificationEventType>> changesByDate = new TreeMap<>();
+
+        for (String group : addressGroups) {
+            final Map<LocalDate, NotificationEventType> dayChanges = changesByGroup.get(group);
+            if (dayChanges == null || dayChanges.isEmpty()) {
+                continue;
+            }
+
+            for (Map.Entry<LocalDate, NotificationEventType> dayEntry : dayChanges.entrySet()) {
+                changesByDate
+                        .computeIfAbsent(dayEntry.getKey(), ignored -> new LinkedHashMap<>())
+                        .put(group, dayEntry.getValue());
+            }
+        }
+
+        return changesByDate;
+    }
+
+    private static NotificationEventType resolveEventType(Map<String, NotificationEventType> groupChanges) {
+        return groupChanges.containsValue(NotificationEventType.SCHEDULE_CHANGED)
+                ? NotificationEventType.SCHEDULE_CHANGED
+                : NotificationEventType.SCHEDULE_PUBLISHED;
     }
 }
