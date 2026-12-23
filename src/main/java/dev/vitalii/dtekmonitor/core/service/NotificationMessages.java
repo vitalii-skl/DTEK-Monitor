@@ -86,7 +86,12 @@ public class NotificationMessages {
         SCHEDULE_DAY_NO_OUTAGES("schedule.day.no-outages"),
         SCHEDULE_DAY_UNAVAILABLE("schedule.day.unavailable"),
         SCHEDULE_PUBLISHED_TITLE_SINGLE("schedule.published.title.single"),
-        SCHEDULE_PUBLISHED_TITLE_MULTIPLE("schedule.published.title.multiple");
+        SCHEDULE_PUBLISHED_TITLE_MULTIPLE("schedule.published.title.multiple"),
+
+        TELEGRAM_START_USAGE("telegram.start.usage"),
+        TELEGRAM_LINK_SUCCESS("telegram.link.success"),
+        TELEGRAM_LINK_INVALID("telegram.link.invalid")
+        ;
 
         private final String value;
 
