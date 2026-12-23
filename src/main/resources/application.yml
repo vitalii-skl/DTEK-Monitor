@@ -75,6 +75,8 @@ dtek:
       retry-delays: [ 1m, 5m, 15m, 60m ]
     telegram:
       bot-token: ${TELEGRAM_BOT_TOKEN:}
+      bot-username: ${TELEGRAM_BOT_USERNAME:}
+      polling-enabled: ${TELEGRAM_POLLING_ENABLED:false}
       base-url: https://api.telegram.org
   scheduling:
     schedule:

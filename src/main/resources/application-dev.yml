@@ -9,3 +9,8 @@ security:
   refresh-token:
     cookie:
       secure: false
+
+dtek:
+  notifications:
+    telegram:
+      polling-enabled: false
