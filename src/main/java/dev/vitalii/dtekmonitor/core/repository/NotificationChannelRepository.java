@@ -12,4 +12,6 @@ public interface NotificationChannelRepository extends JpaRepository<Notificatio
     List<NotificationChannel> findAllByEnabledTrueOrderByIdAsc();
 
     Optional<NotificationChannel> findByCodeAndEnabledTrue(NotificationChannelCode code);
+
+    Optional<NotificationChannel> findByCode(NotificationChannelCode code);
 }
