@@ -64,4 +64,20 @@ class RedisCacheSupport {
             redisTemplate.delete(keys);
         }
     }
+
+    <T> Optional<T> getAndDelete(@Nullable String key, Class<T> keyClass) {
+        if (key == null || keyClass == null) {
+            return Optional.empty();
+        }
+
+        final String value = redisTemplate.opsForValue().getAndDelete(key);
+
+        if (value == null) {
+            return Optional.empty();
+        }
+
+        return Optional.of(
+                objectMapper.readValue(value, keyClass)
+        );
+    }
 }
