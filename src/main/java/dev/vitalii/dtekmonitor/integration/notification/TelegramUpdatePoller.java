@@ -75,38 +75,46 @@ public class TelegramUpdatePoller {
         final String baseUrl = properties.baseUrl() + "/bot" + botToken + "/getUpdates";
 
         while (running.get()) {
-            try {
-                final UpdateResponse response = restClient.get()
-                        .uri(baseUrl + "?offset={offset}&timeout={timeout}&allowed_updates=[\"message\"]", offset, POLL_TIMEOUT_SECONDS)
-                        .retrieve()
-                        .body(UpdateResponse.class);
+            pollOnce(baseUrl, botToken);
+        }
+    }
 
-                if (response == null || !response.ok() || response.result() == null) {
-                    continue;
-                }
+    private void pollOnce(String baseUrl, @Nullable String botToken) {
+        try {
+            final UpdateResponse response = restClient.get()
+                    .uri(baseUrl + "?offset={offset}&timeout={timeout}&allowed_updates=[\"message\"]", offset, POLL_TIMEOUT_SECONDS)
+                    .retrieve()
+                    .body(UpdateResponse.class);
 
-                for (Update update : response.result()) {
-                    offset = update.updateId() + 1;
+            if (response == null || !response.ok() || response.result() == null) {
+                return;
+            }
 
-                    if (update.message() != null && update.message().chat() != null) {
-                        handleSafely(
-                                update.updateId(),
-                                update.message().chat().id(),
-                                update.message().text()
-                        );
-                    }
-                }
-            } catch (Exception e) {
-                if (!running.get()) {
-                    break;
-                }
+            processUpdates(response.result());
+        } catch (Exception e) {
+            if (!running.get()) {
+                return;
+            }
 
-                final String detail = e.getMessage() != null && botToken != null
-                        ? e.getMessage().replace(botToken, "***")
-                        : e.getClass().getSimpleName();
+            final String detail = e.getMessage() != null && botToken != null
+                    ? e.getMessage().replace(botToken, "***")
+                    : e.getClass().getSimpleName();
 
-                log.warn("Telegram polling failed, retrying in {}s: {}", RETRY_DELAY.toSeconds(), detail);
-                sleepQuietly();
+            log.warn("Telegram polling failed, retrying in {}s: {}", RETRY_DELAY.toSeconds(), detail);
+            sleepQuietly();
+        }
+    }
+
+    private void processUpdates(List<Update> updates) {
+        for (Update update : updates) {
+            offset = update.updateId() + 1;
+
+            if (update.message() != null && update.message().chat() != null) {
+                handleSafely(
+                        update.updateId(),
+                        update.message().chat().id(),
+                        update.message().text()
+                );
             }
         }
     }
